@@ -229,14 +229,13 @@
   <input type="range" id="nVeh" min="1" max="50" value="5" aria-label="Nombre de véhicules" />
   <div class="vlabel"><span id="vVal">5</span> véhicules</div>
   <div class="roi">
-    <div class="rb save"><div class="hd"><svg class="i"><use href="#fuel"/></svg>Carburant économisé</div><div class="n" id="rSave">—</div><small>sur 1 an</small></div>
+    <div class="rb save"><div class="hd"><svg class="i"><use href="#fuel"/></svg>Carburant utilisé</div><div class="n" id="rSave">—</div><small>par mois · 4 000 DA × 26 jours</small></div>
     <div class="op">−</div>
-    <div class="rb price"><div class="hd"><svg class="i"><use href="#tag"/></svg>OptRoute</div><div class="n" id="rPrice">—</div><small>40 000 DA par véhicule, une fois</small></div>
+    <div class="rb price"><div class="hd"><svg class="i"><use href="#tag"/></svg>Frais OptRoute</div><div class="n" id="rPrice">—</div><small>par mois · 40 000 DA par véhicule</small></div>
     <div class="op">=</div>
-    <div class="rb gain"><div class="hd"><svg class="i"><use href="#gain"/></svg>Gain net</div><div class="n" id="rGain">—</div><small>la 1<sup>re</sup> année</small></div>
+    <div class="rb gain"><div class="hd"><svg class="i"><use href="#gain"/></svg>Gain</div><div class="n" id="rGain">—</div><small>par mois</small></div>
   </div>
-  <p class="sub" style="margin-top:22px">Rentabilisé en <b id="rPay">—</b></p>
-  <p class="foot">Estimation : un camion dépense environ 4 000 DA de carburant par jour (26 jours/mois ≈ 104 000 DA). Avec −20 % de trajet : ≈ 20 800 DA économisés par mois et par véhicule.</p>
+  <p class="foot">Estimation : un camion dépense en moyenne 4 000 DA de carburant par jour, sur 26 jours de travail par mois.</p>
 </div></section>
 
 <!-- CTA -->
@@ -359,12 +358,11 @@
 
   /* roi slider */
   const vs=document.getElementById('nVeh');
-  function roi(){const n=+vs.value,m=4000*26*0.2,f=x=>x.toLocaleString('fr-FR')+' DA';
+  function roi(){const n=+vs.value,f=x=>x.toLocaleString('fr-FR')+' DA',fuel=4000*26*n,fee=40000*n;
     document.getElementById('vVal').textContent=n;
-    document.getElementById('rSave').textContent=f(n*m*12);
-    document.getElementById('rPrice').textContent=f(n*40000);
-    document.getElementById('rGain').textContent='+'+f(n*(m*12-40000));
-    document.getElementById('rPay').textContent=(40000/m).toFixed(1).replace('.',',')+' mois';}
+    document.getElementById('rSave').textContent=f(fuel);
+    document.getElementById('rPrice').textContent=f(fee);
+    document.getElementById('rGain').textContent=f(fuel-fee);}
   vs.oninput=roi;roi();
 
   /* reveal */
