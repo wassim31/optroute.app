@@ -3,527 +3,517 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>OptRoute — Présentation</title>
+<title>OptRoute — Le bon ordre de livraison, calculé pour vous</title>
+<meta name="description" content="OptRoute transforme une liste d'adresses en la tournée la plus courte et la plus rapide. Moins de kilomètres, moins de carburant, plus de livraisons à l'heure." />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --blue:  #7c83fd;
-    --green: #4ecca3;
-    --red:   #ff6b6b;
-    --gold:  #ffd166;
-    --ink:   #f0f0f0;
-    --muted: #8a93b2;
+    --bg: #fbf8f3; --card: #ffffff; --ink: #1c2233; --muted: #5f6880; --line: #e7e1d6;
+    --navy: #14213d; --blue: #3b4cca; --green: #14a36f; --green-bg: #e3f6ee;
+    --red: #e0453a; --red-bg: #fdeceb; --gold: #f2a900; --gold-bg: #fff4d6;
   }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 18px; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  section { padding: clamp(56px, 9vw, 104px) 0; }
+  .alt { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .dark { background: var(--navy); color: #fff; }
 
-  body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    background: #0f0f1a;
-    color: var(--ink);
-    height: 100dvh;
-    overflow: hidden;
-    user-select: none;
-  }
+  h1 { font-size: clamp(34px, 6vw, 62px); line-height: 1.08; font-weight: 800; letter-spacing: -1px; }
+  h2 { font-size: clamp(26px, 4vw, 42px); line-height: 1.15; font-weight: 800; letter-spacing: -.5px; margin-bottom: 14px; }
+  h3 { font-size: 20px; line-height: 1.3; margin-bottom: 6px; }
+  .kicker { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin-bottom: 12px; }
+  .lead { font-size: clamp(18px, 2.2vw, 22px); color: var(--muted); max-width: 680px; }
+  .center { text-align: center; } .center .lead { margin-inline: auto; }
+  .hl { background: linear-gradient(transparent 62%, #ffd96b 62%); }
+  .g { color: var(--green); } .r { color: var(--red); }
 
-  .deck { width: 100%; height: 100dvh; position: relative; }
+  /* NAV */
+  header { position: sticky; top: 0; z-index: 50; background: rgba(251,248,243,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-weight: 800; font-size: 22px; color: var(--navy); text-decoration: none; }
+  .logo span { color: var(--blue); }
+  header nav { display: flex; gap: 26px; align-items: center; font-size: 15px; font-weight: 600; }
+  header nav a { text-decoration: none; color: var(--muted); }
+  header nav a:hover { color: var(--ink); }
+  .btn { display: inline-block; background: var(--blue); color: #fff !important; font-weight: 700; font-size: 17px; padding: 14px 28px; border-radius: 12px; text-decoration: none; border: 0; cursor: pointer; box-shadow: 0 6px 18px rgba(59,76,202,.28); transition: transform .15s, box-shadow .15s; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(59,76,202,.35); }
+  .btn.small { padding: 9px 18px; font-size: 15px; box-shadow: none; }
+  .btn.ghost { background: transparent; color: var(--ink) !important; border: 2px solid var(--line); box-shadow: none; }
+  .btn.ghost:hover { border-color: var(--ink); box-shadow: none; }
 
-  .slide {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: safe center;
-    align-items: center;
-    padding: 70px clamp(16px, 5vw, 72px) 96px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.45s ease;
-    text-align: center;
-    overflow-y: auto;
-  }
-  .slide.active { opacity: 1; pointer-events: all; }
+  /* HERO */
+  .hero { padding-top: clamp(40px, 7vw, 80px); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .hero .lead { margin: 22px 0 30px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .note { font-size: 14px; color: var(--muted); margin-top: 14px; }
 
-  .slide-1 { background: linear-gradient(135deg, #2a1620, #16213e); }
-  .slide-2 { background: linear-gradient(135deg, #2a1620, #1a1a2e); }
-  .slide-3 { background: linear-gradient(135deg, #1a1a2e, #16213e); }
-  .slide-4 { background: linear-gradient(135deg, #2a1620, #16213e); }
-  .slide-5 { background: linear-gradient(135deg, #0d1b2a, #11241c); }
-  .slide-6 { background: linear-gradient(135deg, #131e36, #0f3460); }
-  .slide-roi { background: linear-gradient(135deg, #11241c, #122a44); }
-  .slide-7 { background: radial-gradient(circle at 70% 80%, #1b2e2a, #0f0c29 70%); }
+  .mini { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: 0 20px 50px rgba(20,33,61,.1); }
+  .mini .row { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+  .pill { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+  .pill.bad { background: var(--red-bg); color: var(--red); } .pill.good { background: var(--green-bg); color: var(--green); }
 
-  /* ── TYPE ── */
-  .eyebrow { font-size: clamp(10px,1.4vw,13px); font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--blue); margin-bottom: clamp(8px,1.6vh,16px); }
-  h1 { font-size: clamp(28px,5.5vw,58px); font-weight: 800; line-height: 1.07; margin-bottom: clamp(10px,1.8vh,18px); }
-  h1 .accent { color: var(--blue); } h1 .danger { color: var(--red); } h1 .good { color: var(--green); }
-  h2 { font-size: clamp(20px,3.6vw,38px); font-weight: 700; line-height: 1.15; margin-bottom: clamp(12px,2.2vh,24px); }
-  h2 .danger { color: var(--red); } h2 .good { color: var(--green); } h2 .accent { color: var(--blue); }
-  .line { font-size: clamp(15px,2.1vw,21px); color: var(--ink); font-weight: 600; margin-top: clamp(10px,1.8vh,18px); }
-  .line .danger { color: var(--red); } .line .good { color: var(--green); } .line .muted { color: var(--muted); font-weight: 400; }
-  .cap { font-size: clamp(13px,1.7vw,17px); color: var(--muted); max-width: 600px; line-height: 1.55; margin-top: clamp(8px,1.4vh,14px); }
-  .cap b { color: var(--ink); font-weight: 700; }
-  .tag { display: inline-block; background: rgba(124,131,253,0.15); border: 1px solid rgba(124,131,253,0.4); color: var(--blue); font-size: clamp(11px,1.3vw,13px); font-weight: 600; padding: 5px 14px; border-radius: 20px; margin-bottom: clamp(12px,2vh,22px); letter-spacing: 1px; }
-  .tag.red { background: rgba(255,107,107,0.12); border-color: rgba(255,107,107,0.4); color: var(--red); }
+  /* SVG map */
+  .map { width: 100%; height: auto; display: block; border-radius: 14px; background: #f1ece2; }
+  .map .grid { stroke: #e3dccd; stroke-width: 1; }
+  .route-line { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+  .stop circle { fill: #fff; stroke: var(--navy); stroke-width: 2.5; }
+  .stop text { font: 800 12px 'Segoe UI', sans-serif; fill: var(--navy); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .depot rect { fill: var(--gold); stroke: var(--navy); stroke-width: 2.5; }
+  .depot text { font: 800 11px 'Segoe UI', sans-serif; fill: var(--navy); text-anchor: middle; dominant-baseline: central; }
 
-  /* ── ROUTE FIGURES ── */
-  .route-svg { width: 100%; height: auto; display: block; }
-  .stop-dot  { fill: #1a1a2e; stroke-width: 3; }
-  .depot-dot { fill: #0f0f1a; stroke: #fff; stroke-width: 3; }
-  .depot-lbl { font: 700 13px monospace; fill: #fff; text-anchor: middle; dominant-baseline: central; }
-  .path-bad  { fill: none; stroke: var(--red);   stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(255,107,107,0.6)); }
-  .path-good { fill: none; stroke: var(--green); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(78,204,163,0.6)); }
+  /* PROBLEM */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; margin-top: 40px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px; }
+  .card .ic { font-size: 34px; margin-bottom: 10px; display: block; }
+  .card p { color: var(--muted); font-size: 16px; }
+  .compare-box { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; }
+  .cmp { border-radius: 18px; padding: 26px; }
+  .cmp.bad { background: var(--red-bg); border: 1px solid #f5c6c2; }
+  .cmp.good { background: var(--green-bg); border: 1px solid #b6e6d2; }
+  .cmp h3 { font-size: 18px; }
+  .cmp ul { list-style: none; margin-top: 10px; font-size: 16px; }
+  .cmp li { padding: 6px 0 6px 28px; position: relative; }
+  .cmp.bad li::before { content: "✗"; color: var(--red); position: absolute; left: 0; font-weight: 800; }
+  .cmp.good li::before { content: "✓"; color: var(--green); position: absolute; left: 0; font-weight: 800; }
 
-  .slide.active .draw { stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: draw 2.2s ease forwards; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  .slide.active .pop { animation: pop 0.5s ease both; }
-  @keyframes pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+  /* DEMO */
+  .demo { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; margin-top: 38px; align-items: start; }
+  .demo .mapbox { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: 0 20px 50px rgba(20,33,61,.08); }
+  .demo .mapbox .map { cursor: crosshair; }
+  .toggle { display: flex; background: #efe9dd; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .toggle button { flex: 1; border: 0; background: transparent; font: 700 15px 'Segoe UI', sans-serif; padding: 11px 8px; border-radius: 9px; cursor: pointer; color: var(--muted); }
+  .toggle button.on.bad { background: #fff; color: var(--red); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  .toggle button.on.good { background: #fff; color: var(--green); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  .stats { display: grid; gap: 14px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; }
+  .stat .lbl { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .stat .val { font-size: 36px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat.save { background: var(--green-bg); border-color: #b6e6d2; }
+  .stat.save .val { color: var(--green); }
+  .demo-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .demo-tools button { font: 600 14px 'Segoe UI', sans-serif; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .demo-tools button:hover { border-color: var(--ink); }
+  .hint { font-size: 14px; color: var(--muted); margin-top: 10px; }
 
-  .fig-wrap { width: 100%; max-width: 440px; margin: clamp(6px,1.4vh,14px) 0; }
+  /* STEPS */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; counter-reset: s; }
+  .step { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px 26px 28px; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; top: -18px; left: 24px; width: 38px; height: 38px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 18px; }
+  .step .big { font-size: 44px; margin-bottom: 8px; }
+  .step p { color: var(--muted); font-size: 16px; }
+  .step .ex { margin-top: 14px; background: #f6f2ea; border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink); line-height: 1.7; }
 
-  /* ── MAGIC OPTIMIZER (slide 5) ── */
-  .cand { fill: none; stroke: #5b6385; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-  .slide.active .cand { animation: flicker 2s linear forwards; }
-  .slide.active .cand.c2 { animation-delay: 0.18s; }
-  .slide.active .cand.c3 { animation-delay: 0.36s; }
-  .slide.active .cand.c4 { animation-delay: 0.54s; }
-  @keyframes flicker {
-    0%,100% { opacity: 0; }
-    5% { opacity: 0.85; } 12% { opacity: 0.1; }
-    20% { opacity: 0.7; } 28% { opacity: 0.1; }
-    38% { opacity: 0.6; } 48% { opacity: 0.1; }
-    60% { opacity: 0.4; } 72% { opacity: 0; }
-  }
-  .slide.active .optimal { stroke-dasharray: 1600; stroke-dashoffset: 1600; opacity: 0; animation: lockin 1.4s ease 1.7s forwards; }
-  @keyframes lockin { from { stroke-dashoffset: 1600; opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+  /* ANALOGY */
+  .analogy { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .bignum { font-size: clamp(40px, 7vw, 76px); font-weight: 800; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .dark .lead { color: #b8c0d9; }
+  .ladder { margin-top: 24px; display: grid; gap: 10px; }
+  .ladder div { display: flex; justify-content: space-between; background: rgba(255,255,255,.07); border-radius: 10px; padding: 12px 18px; font-size: 17px; }
+  .ladder b { color: var(--gold); font-variant-numeric: tabular-nums; }
+  .dark .compare-line { margin-top: 22px; padding: 16px 20px; border-left: 4px solid var(--green); background: rgba(255,255,255,.06); border-radius: 0 12px 12px 0; font-size: 17px; }
 
-  /* ── PAIN / BENEFIT / COST FIGURES ── */
-  .figs { display: flex; gap: clamp(14px,3vw,40px); flex-wrap: wrap; justify-content: center; margin-top: 8px; }
-  .fig { display: flex; flex-direction: column; align-items: center; max-width: 180px; }
-  .fig .ic { font-size: clamp(34px,5vw,52px); margin-bottom: 8px; }
-  .fig .num { font: 800 clamp(26px,4.5vw,48px)/1 monospace; color: var(--green); }
-  .fig.cost .num { color: var(--red); }
-  .fig .cap { font-size: clamp(12px,1.5vw,15px); color: var(--muted); margin-top: 8px; line-height: 1.4; }
+  /* CONSTRAINTS */
+  .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 36px; }
+  .chip { display: flex; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .chip .ic { font-size: 30px; line-height: 1; }
+  .chip p { color: var(--muted); font-size: 15px; line-height: 1.5; }
 
-  /* ── CLASSIC-WAY STEPS (slide 3) ── */
-  .steps { display: flex; align-items: stretch; justify-content: center; gap: clamp(8px,1.5vw,16px); flex-wrap: wrap; margin: clamp(10px,2vh,22px) 0; }
-  .step { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: clamp(14px,2vw,22px) clamp(14px,2vw,20px); min-width: 130px; }
-  .step .ic { font-size: clamp(28px,4vw,42px); display: block; margin-bottom: 8px; }
-  .step .lbl { font-size: clamp(12px,1.5vw,15px); color: var(--ink); font-weight: 600; line-height: 1.35; }
-  .step-arrow { display: flex; align-items: center; color: var(--muted); font-size: clamp(18px,2.5vw,26px); }
+  /* ROI */
+  .roi { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; justify-content: center; margin-top: 40px; }
+  .rb { flex: 1 1 200px; max-width: 260px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px 22px; text-align: center; }
+  .rb .lbl { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .rb .n { font-size: 46px; font-weight: 800; line-height: 1.15; margin: 6px 0; font-variant-numeric: tabular-nums; }
+  .rb .n small { font-size: 16px; color: var(--muted); font-weight: 700; }
+  .rb .sub { font-size: 14px; color: var(--muted); }
+  .rb.save .n { color: var(--gold); } .rb.price { border: 2px solid var(--blue); } .rb.price .n { color: var(--blue); }
+  .rb.gain { background: var(--green-bg); border-color: #b6e6d2; } .rb.gain .n { color: var(--green); }
+  .op { align-self: center; font-size: 34px; font-weight: 800; color: var(--muted); }
+  .foot { font-size: 14px; color: var(--muted); max-width: 720px; margin: 26px auto 0; text-align: center; }
 
-  /* ── COMPARISON (slide 6) ── */
-  .compare { display: flex; gap: clamp(14px,2.5vw,32px); width: 100%; max-width: 900px; align-items: stretch; }
-  .compare .col { flex: 1; min-width: 0; }
-  .col-head { font-size: clamp(13px,1.6vw,16px); font-weight: 700; margin-bottom: 8px; }
-  .col.bad .col-head { color: var(--red); } .col.good .col-head { color: var(--green); }
-  .col-panel { border-radius: 16px; padding: clamp(8px,1.5vw,16px); background: rgba(0,0,0,0.25); }
-  .col.bad .col-panel { border: 1px solid rgba(255,107,107,0.3); }
-  .col.good .col-panel { border: 1px solid rgba(78,204,163,0.3); }
-  .col-stat { margin-top: 8px; font: 700 clamp(13px,1.8vw,18px) monospace; }
-  .col.bad .col-stat { color: var(--red); } .col.good .col-stat { color: var(--green); }
-  .save-badge { display: inline-flex; align-items: baseline; gap: 8px; background: linear-gradient(135deg, var(--green), #2bb889); color: #06281f; font-weight: 800; padding: clamp(10px,1.6vh,14px) clamp(20px,3vw,30px); border-radius: 50px; margin-top: clamp(12px,2.2vh,22px); box-shadow: 0 8px 30px rgba(78,204,163,0.35); }
-  .save-badge .pct { font: 800 clamp(28px,4.5vw,46px)/1 monospace; }
-  .save-badge .lbl { font-size: clamp(12px,1.5vw,15px); }
+  /* FAQ */
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; margin-top: 12px; }
+  summary { font-weight: 700; cursor: pointer; font-size: 18px; }
+  details p { color: var(--muted); margin-top: 10px; font-size: 16px; }
+  .faq { max-width: 780px; margin: 36px auto 0; }
 
-  /* ── CTA ── */
-  .btn { display: inline-block; background: linear-gradient(135deg, var(--green), #2bb889); color: #06281f; font-size: clamp(15px,1.8vw,18px); font-weight: 800; padding: clamp(13px,1.8vh,16px) clamp(28px,3.5vw,42px); border-radius: 50px; border: none; cursor: pointer; letter-spacing: .3px; transition: transform .2s, box-shadow .2s; }
-  .btn:hover, .btn:active { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(78,204,163,0.4); }
+  /* CTA */
+  .cta { text-align: center; }
+  .cta h2 { color: #fff; } .cta .lead { color: #b8c0d9; margin: 0 auto 30px; }
+  .cta .btn { background: var(--gold); color: var(--navy) !important; box-shadow: 0 8px 26px rgba(242,169,0,.35); }
+  footer { background: var(--navy); color: #7f8aa8; font-size: 14px; text-align: center; padding: 0 24px 40px; }
 
-  /* ── ROI / FUEL SLIDE ── */
-  .fuel-strip { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 5px 14px; font: 600 clamp(11px,1.4vw,14px) 'Courier New', monospace; color: var(--muted); background: rgba(0,0,0,0.32); border: 1px solid rgba(255,209,102,0.35); border-radius: 30px; padding: 8px 18px; margin: clamp(8px,1.5vh,14px) 0; }
-  .fuel-strip .hl { color: var(--gold); font-weight: 800; }
-  .roi-balance { display: flex; align-items: stretch; justify-content: center; gap: clamp(8px,1.6vw,16px); flex-wrap: wrap; margin: clamp(10px,1.8vh,18px) 0; }
-  .rb-block { display: flex; flex-direction: column; justify-content: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: clamp(14px,2vh,20px) clamp(16px,2.2vw,26px); min-width: 152px; }
-  .rb-block.price { background: rgba(124,131,253,0.16); border: 2px solid rgba(124,131,253,0.7); box-shadow: 0 8px 26px rgba(124,131,253,0.28); }
-  .rb-block.gain  { background: rgba(78,204,163,0.16); border-color: rgba(78,204,163,0.55); }
-  .rb-cap { font-size: clamp(10px,1.2vw,12px); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
-  .rb-num { font: 800 clamp(26px,4.4vw,46px)/1 monospace; }
-  .rb-num small { font-size: 0.4em; color: var(--muted); font-weight: 700; }
-  .rb-block.save  .rb-num { color: var(--gold); }
-  .rb-block.price .rb-num { color: #fff; }
-  .rb-block.gain  .rb-num { color: var(--green); }
-  .rb-lbl { font-size: clamp(11px,1.3vw,13px); color: var(--muted); margin-top: 8px; line-height: 1.35; }
-  .rb-op { display: flex; align-items: center; font: 800 clamp(18px,2.6vw,30px) monospace; color: var(--muted); }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
 
-  /* ── PROGRESS BAR ── */
-  .progress { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.08); z-index: 110; }
-  .progress-fill { height: 100%; width: 14%; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width 0.4s ease; box-shadow: 0 0 10px rgba(124,131,253,0.6); }
-
-  /* ── NAV ── */
-  .nav { position: fixed; bottom: clamp(16px,3vh,30px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: clamp(12px,2.5vw,20px); z-index: 100; }
-  .nav button { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #fff; width: clamp(44px,6vw,52px); height: clamp(44px,6vw,52px); border-radius: 50%; font-size: clamp(16px,2.2vw,22px); cursor: pointer; transition: background .2s, transform .2s; display: flex; align-items: center; justify-content: center; }
-  .nav button:hover { background: rgba(124,131,253,0.35); }
-  .nav button:disabled { opacity: .25; cursor: default; }
-  #next.cue { animation: cuePulse 1.4s ease-in-out infinite; }
-  @keyframes cuePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(124,131,253,0.5); } 50% { box-shadow: 0 0 0 12px rgba(124,131,253,0); } }
-  .dots { display: flex; gap: 8px; }
-  .dot-nav { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.2); cursor: pointer; transition: background .2s, transform .2s; }
-  .dot-nav.on { background: var(--blue); transform: scale(1.4); }
-
-  .slide-num { position: fixed; top: 16px; right: clamp(16px,3vw,30px); font: 11px monospace; color: rgba(255,255,255,0.3); letter-spacing: 1px; z-index: 110; }
-  .logo { position: fixed; top: 14px; left: clamp(16px,3vw,30px); font-size: clamp(15px,2vw,18px); font-weight: 800; color: var(--blue); letter-spacing: 1px; z-index: 110; }
-
-  .swipe-hint { display: flex; align-items: center; gap: 10px; margin-top: clamp(16px,3vh,30px); color: var(--muted); font-size: clamp(13px,1.7vw,17px); font-weight: 600; }
-  .swipe-hint .arrow { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: rgba(124,131,253,0.18); border: 1px solid rgba(124,131,253,0.4); color: var(--blue); align-items: center; justify-content: center; font-size: 18px; animation: nudge 1.3s ease-in-out infinite; }
-  @keyframes nudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(7px); } }
-
-  /* ── INTERACTIVE MAP (slide 1) ── */
-  /* Sized by the SMALLER of width / height so the whole map fits at 100% zoom. */
-  .map-fig { width: min(94vw, calc(52vh * 1.7083), 880px); aspect-ratio: 820 / 480; margin: clamp(4px,1vh,12px) 0; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 16px 40px rgba(0,0,0,0.5); }
-  .map-fig svg { display: block; width: 100%; height: 100%; }
-  .pin path { fill: #6c74e8; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
-  .pin text { font: 800 13px monospace; fill: #fff; text-anchor: middle; dominant-baseline: central; }
-  .kmlbl rect { fill: rgba(20,16,28,0.92); stroke: rgba(255,209,102,0.55); stroke-width: 1; }
-  .kmlbl text { font: 800 13px monospace; fill: var(--gold); text-anchor: middle; dominant-baseline: central; }
-  /* compact title on the map slide so the bigger map fits */
-  .slide-1 h1 { font-size: clamp(22px,4vw,42px); margin-bottom: clamp(6px,1.2vh,12px); }
-  .play-row { display: flex; align-items: center; gap: clamp(12px,2vw,18px); margin-top: clamp(10px,1.8vh,16px); flex-wrap: wrap; justify-content: center; }
-  .km-badge { font: 800 clamp(20px,3.2vw,32px) monospace; color: var(--red); }
-  .km-badge small { font: 600 0.46em/1 'Segoe UI', sans-serif; color: var(--muted); letter-spacing: 0.5px; }
-  .replay-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 8px 16px; border-radius: 30px; cursor: pointer; font-size: clamp(12px,1.4vw,14px); font-weight: 600; transition: background .2s; }
-  .replay-btn:hover { background: rgba(124,131,253,0.3); }
-
-  @media (max-width: 600px) {
-    .compare { flex-direction: column; }
-    .steps { flex-direction: column; }
-    .step-arrow { transform: rotate(90deg); }
-    .roi-balance { flex-direction: column; }
+  @media (max-width: 860px) {
+    body { font-size: 17px; }
+    .hero-grid, .demo, .analogy, .compare-box { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; gap: 34px; }
+    header nav a:not(.btn) { display: none; }
+    .op { display: none; }
   }
 </style>
 </head>
 <body>
 
-<div class="logo">OptRoute</div>
-<div class="slide-num" id="slideNum">01 / 07</div>
-<div class="progress"><div class="progress-fill" id="progress"></div></div>
-
-<div class="deck">
-
-  <!-- ── 1 · LE PROBLÈME (carte interactive) ── -->
-  <div class="slide slide-1 active">
-    <div class="eyebrow">Livraison · Services terrain · Logistique</div>
-    <h1>Vos tournées coûtent<br><span class="danger">plus cher</span> que nécessaire</h1>
-
-    <div class="map-fig">
-      <svg viewBox="0 0 820 480" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-        <defs>
-          <pattern id="minor" width="27" height="27" patternUnits="userSpaceOnUse">
-            <path d="M27 0H0V27" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
-          </pattern>
-          <pattern id="major" width="108" height="108" patternUnits="userSpaceOnUse">
-            <path d="M108 0H0V108" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5"/>
-          </pattern>
-          <radialGradient id="vignette" cx="50%" cy="46%" r="72%">
-            <stop offset="55%" stop-color="rgba(0,0,0,0)"/>
-            <stop offset="100%" stop-color="rgba(0,0,0,0.5)"/>
-          </radialGradient>
-        </defs>
-
-        <!-- fond plan de ville -->
-        <rect width="820" height="480" fill="#0e1626"/>
-        <ellipse cx="115" cy="120" rx="135" ry="85" fill="rgba(78,204,163,0.07)"/>   <!-- parc -->
-        <ellipse cx="720" cy="470" rx="260" ry="120" fill="rgba(70,130,205,0.08)"/>  <!-- rivière -->
-        <rect width="820" height="480" fill="url(#minor)"/>
-        <rect width="820" height="480" fill="url(#major)"/>
-        <rect width="820" height="480" fill="url(#vignette)"/>
-
-        <!-- la tournée mal planifiée : casing + ligne -->
-        <path d="M410,70 L327,400 L133,154 L729,253 L120,309 L594,376 L655,130 L410,70"
-              fill="none" stroke="#0e1626" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
-        <path id="badRoute" d="M410,70 L327,400 L133,154 L729,253 L120,309 L594,376 L655,130 L410,70"
-              fill="none" stroke="var(--red)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"
-              style="filter: drop-shadow(0 0 7px rgba(255,107,107,0.55))"/>
-
-        <!-- distances (km) bien espacées -->
-        <g class="kmlbl" transform="translate(329,232)"><rect x="-24" y="-13" width="48" height="26" rx="13"/><text>6 km</text></g>
-        <g class="kmlbl" transform="translate(191,285)"><rect x="-24" y="-13" width="48" height="26" rx="13"/><text>5 km</text></g>
-        <g class="kmlbl" transform="translate(452,169)"><rect x="-26" y="-13" width="52" height="26" rx="13"/><text>10 km</text></g>
-        <g class="kmlbl" transform="translate(437,319)"><rect x="-26" y="-13" width="52" height="26" rx="13"/><text>10 km</text></g>
-        <g class="kmlbl" transform="translate(470,358)"><rect x="-24" y="-13" width="48" height="26" rx="13"/><text>8 km</text></g>
-        <g class="kmlbl" transform="translate(664,256)"><rect x="-24" y="-13" width="48" height="26" rx="13"/><text>4 km</text></g>
-        <g class="kmlbl" transform="translate(559,70)"><rect x="-24" y="-13" width="48" height="26" rx="13"/><text>4 km</text></g>
-
-        <!-- dépôt -->
-        <g transform="translate(396,30)">
-          <ellipse cx="14" cy="42" rx="11" ry="3.5" fill="rgba(0,0,0,0.35)"/>
-          <path d="M14,40 C7,28 2,22 2,14 A12,12 0 1 1 26,14 C26,22 21,28 14,40 Z" fill="#ffd166" stroke="#fff" stroke-width="2"/>
-          <text x="14" y="14" text-anchor="middle" dominant-baseline="central" fill="#1a1a2e" style="font:800 13px monospace">D</text>
-        </g>
-
-        <!-- adresses (numérotées dans le mauvais ordre de passage) -->
-        <g class="pin" transform="translate(313,360)"><path d="M14,40 C7,28 2,22 2,14 A12,12 0 1 1 26,14 C26,22 21,28 14,40 Z"/><text x="14" y="14">1</text></g>
-        <g class="pin" transform="translate(119,114)"><path d="M14,40 C7,28 2,22 2,14 A12,12 0 1 1 26,14 C26,22 21,28 14,40 Z"/><text x="14" y="14">2</text></g>
-        <g class="pin" transform="translate(715,213)"><path d="M14,40 C7,28 2,22 2,14 A12,12 0 1 1 26,14 C26,22 21,28 14,40 Z"/><text x="14" y="14">3</text></g>
-        <g class="pin" transform="translate(106,269)"><path d="M14,40 C7,28 2,22 2,14 A12,12 0 1 1 26,14 C26,22 21,28 14,40 Z"/><text x="14" y="14">4</text></g>
-        <g class="pin" transform="translate(580,336)"><path d="M14,40 C7,28 2,22 2,14 A12,12 0 1 1 26,14 C26,22 21,28 14,40 Z"/><text x="14" y="14">5</text></g>
-        <g class="pin" transform="translate(641,90)"><path d="M14,40 C7,28 2,22 2,14 A12,12 0 1 1 26,14 C26,22 21,28 14,40 Z"/><text x="14" y="14">6</text></g>
-
-        <!-- le camion qui suit la tournée -->
-        <g id="truckG" opacity="0">
-          <text font-size="32" text-anchor="middle" dominant-baseline="central">🚚</text>
-          <animateMotion id="truckMotion" dur="11s" begin="indefinite" rotate="0" fill="freeze">
-            <mpath xlink:href="#badRoute"/>
-          </animateMotion>
-        </g>
-      </svg>
-    </div>
-
-    <div class="play-row">
-      <span class="km-badge"><span id="kmCount">0</span><small> km parcourus</small></span>
-      <button type="button" class="replay-btn" onclick="runSlide1()">↻ Rejouer</button>
-    </div>
-
-    <div class="swipe-hint">Glissez ou utilisez les flèches <span class="arrow">→</span></div>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top">Opt<span>Route</span></a>
+    <nav>
+      <a href="#probleme">Le problème</a>
+      <a href="#essayer">Essayer</a>
+      <a href="#comment">Comment ça marche</a>
+      <a href="#prix">Prix</a>
+      <a class="btn small" href="https://sunny-love-production-7a78.up.railway.app/" target="_blank" rel="noopener">Ouvrir l'application</a>
+    </nav>
   </div>
+</header>
 
-  <!-- ── 2 · LES CONSÉQUENCES ── -->
-  <div class="slide slide-2">
-    <div class="tag red">Le problème</div>
-    <h2>Un mauvais trajet,<br>ça se paie <span class="danger">tous les jours</span></h2>
-    <div class="figs">
-      <div class="fig"><span class="ic">⛽</span><span class="cap">Carburant gaspillé en détours</span></div>
-      <div class="fig"><span class="ic">🕐</span><span class="cap">Heures de conduite en trop</span></div>
-      <div class="fig"><span class="ic">📦</span><span class="cap">Livraisons en retard</span></div>
-      <div class="fig"><span class="ic">😟</span><span class="cap">Clients mécontents</span></div>
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kicker">Livraison · Services terrain · Logistique</div>
+      <h1>Vous donnez vos adresses. OptRoute trouve <span class="hl">le meilleur ordre</span> pour les visiter.</h1>
+      <p class="lead">Fini les tournées faites « au feeling ». En quelques secondes, OptRoute décide dans quel ordre passer chez chaque client pour rouler moins, dépenser moins et arriver à l'heure.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#essayer">Voir comment ça marche ↓</a>
+        <a class="btn ghost" href="https://sunny-love-production-7a78.up.railway.app/" target="_blank" rel="noopener">Ouvrir l'application</a>
+      </div>
+      <p class="note">Aucune compétence technique requise : il suffit de saisir des adresses.</p>
+    </div>
+
+    <div class="mini" aria-label="Exemple avant / après">
+      <div class="row"><span>Même 7 clients, deux façons de les visiter</span></div>
+      <svg id="heroMap" class="map" viewBox="0 0 400 300"></svg>
+      <div class="row" style="margin:12px 0 0">
+        <span class="pill bad" id="heroBad">—</span>
+        <span class="pill good" id="heroGood">—</span>
+      </div>
     </div>
   </div>
+</section>
 
-  <!-- ── 3 · LA FAÇON CLASSIQUE ── -->
-  <div class="slide slide-3">
-    <div class="tag">Aujourd'hui</div>
-    <h2>La tournée est organisée<br><span class="danger">à la main</span></h2>
+<!-- PROBLÈME -->
+<section class="alt" id="probleme">
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="kicker">Le problème</div>
+      <h2>Dans quel ordre passer chez 10 clients ?</h2>
+      <p class="lead">Ça paraît simple. Pourtant, <b>l'ordre change tout</b> : deux tournées avec exactement les mêmes clients peuvent différer de 30 % en kilomètres.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card reveal"><span class="ic">⛽</span><h3>Plus de carburant</h3><p>Chaque détour inutile, c'est du gasoil brûlé pour rien — un coût qui revient tous les jours.</p></div>
+      <div class="card reveal"><span class="ic">⏱️</span><h3>Plus de temps au volant</h3><p>Des heures passées sur la route au lieu de servir des clients.</p></div>
+      <div class="card reveal"><span class="ic">📦</span><h3>Des retards</h3><p>Un mauvais ordre fait arriver trop tard chez ceux qui avaient un créneau.</p></div>
+      <div class="card reveal"><span class="ic">🧠</span><h3>Du temps de préparation</h3><p>30 à 60 minutes à organiser la tournée à la main, pour un résultat rarement optimal.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DÉMO INTERACTIVE -->
+<section id="essayer">
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="kicker">Essayez par vous-même</div>
+      <h2>Voyez la différence en direct</h2>
+      <p class="lead">Les clients sont visités dans l'ordre où ils ont été saisis (1, 2, 3…). Cliquez sur « Ordre OptRoute » pour voir l'ordre calculé.</p>
+    </div>
+
+    <div class="demo reveal">
+      <div class="mapbox">
+        <div class="toggle" role="tablist">
+          <button class="on bad" id="tabBad" role="tab">① Ordre de la liste</button>
+          <button id="tabGood" role="tab">② Ordre OptRoute</button>
+        </div>
+        <svg id="demoMap" class="map" viewBox="0 0 400 300"></svg>
+        <div class="demo-tools">
+          <button id="shuffle">🔀 Nouveaux clients</button>
+          <button id="clear">🗑 Tout effacer</button>
+        </div>
+        <p class="hint">👆 Cliquez sur la carte pour <b>ajouter vos propres clients</b> (jusqu'à 12). Le point jaune <b>D</b> est votre dépôt.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="lbl">Distance parcourue</div><div class="val" id="sKm">—</div></div>
+        <div class="stat"><div class="lbl">Temps de route estimé</div><div class="val" id="sTime">—</div></div>
+        <div class="stat save"><div class="lbl">Économie avec OptRoute</div><div class="val" id="sSave">—</div></div>
+        <p class="hint" style="margin:0">Démonstration simplifiée (distances à vol d'oiseau, échelle fictive). L'application réelle utilise les vraies routes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMENT ÇA MARCHE -->
+<section class="alt" id="comment">
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="kicker">Comment ça marche</div>
+      <h2>Trois étapes, aucune technique</h2>
+      <p class="lead">Vous faites la première. OptRoute fait le reste.</p>
+    </div>
+
     <div class="steps">
-      <div class="step"><span class="ic">📋</span><span class="lbl">La liste<br>des arrêts</span></div>
-      <div class="step-arrow">→</div>
-      <div class="step"><span class="ic">🤔</span><span class="lbl">On devine<br>l'ordre</span></div>
-      <div class="step-arrow">→</div>
-      <div class="step"><span class="ic">🕐</span><span class="lbl">30–60 min<br>perdues</span></div>
-    </div>
-    <div class="cap">À l'instinct, sans données de trafic — long, fastidieux,<br>et <b>presque jamais le meilleur trajet</b>.</div>
-  </div>
-
-  <!-- ── 4 · LE COÛT CACHÉ ── -->
-  <div class="slide slide-4">
-    <div class="tag red">Le coût caché</div>
-    <h2>Ce que ça vous coûte<br>vraiment</h2>
-    <div class="figs">
-      <div class="fig cost pop"><span class="ic">⛽</span><span class="num">+20%</span><span class="cap">de carburant en trop</span></div>
-      <div class="fig cost pop"><span class="ic">⏱️</span><span class="num">1h</span><span class="cap">perdue par jour, par chauffeur</span></div>
-      <div class="fig cost pop"><span class="ic">📉</span><span class="num">+30%</span><span class="cap">de livraisons en retard</span></div>
-    </div>
-    <div class="cap">Multiplié par vos véhicules, par vos jours d'activité.<br><b>Une facture invisible, mais bien réelle.</b></div>
-  </div>
-
-  <!-- ── 5 · LA SOLUTION ── -->
-  <div class="slide slide-5">
-    <div class="tag">La solution</div>
-    <h2>OptRoute trouve le<br><span class="good">meilleur trajet</span>, tout seul</h2>
-    <div class="fig-wrap" style="max-width:340px">
-      <svg class="route-svg" viewBox="0 0 360 280">
-        <path class="cand c1" d="M180,30 L65,210 L295,70 L30,140 L180,250 L330,140 L65,70 Z"/>
-        <path class="cand c2" d="M180,30 L295,210 L65,70 L180,250 L330,140 L65,210 L30,140 Z"/>
-        <path class="cand c3" d="M180,30 L30,140 L295,70 L65,210 L330,140 L180,250 L65,70 Z"/>
-        <path class="cand c4" d="M180,30 L330,140 L65,70 L180,250 L30,140 L295,210 L65,210 Z"/>
-        <path class="optimal path-good" d="M180,30 L65,70 L30,140 L65,210 L180,250 L295,210 L330,140 L295,70 Z"/>
-        <circle class="depot-dot" cx="180" cy="30" r="12"/><text class="depot-lbl" x="180" y="30">D</text>
-        <circle class="stop-dot" style="stroke:#5b6385;stroke-width:2" cx="65"  cy="70"  r="8"/>
-        <circle class="stop-dot" style="stroke:#5b6385;stroke-width:2" cx="30"  cy="140" r="8"/>
-        <circle class="stop-dot" style="stroke:#5b6385;stroke-width:2" cx="65"  cy="210" r="8"/>
-        <circle class="stop-dot" style="stroke:#5b6385;stroke-width:2" cx="180" cy="250" r="8"/>
-        <circle class="stop-dot" style="stroke:#5b6385;stroke-width:2" cx="295" cy="210" r="8"/>
-        <circle class="stop-dot" style="stroke:#5b6385;stroke-width:2" cx="330" cy="140" r="8"/>
-        <circle class="stop-dot" style="stroke:#5b6385;stroke-width:2" cx="295" cy="70"  r="8"/>
-      </svg>
-    </div>
-    <div class="cap">Vos arrêts → le trajet optimal en <b>15 secondes</b>,<br>trafic en temps réel inclus. Zéro planification manuelle.</div>
-  </div>
-
-  <!-- ── 6 · LE RÉSULTAT (ROI) ── -->
-  <div class="slide slide-6">
-    <div class="tag">Le résultat</div>
-    <h2>La même tournée, <span class="good">optimisée</span></h2>
-    <div class="compare">
-      <div class="col bad">
-        <div class="col-head">✗ À la main</div>
-        <div class="col-panel">
-          <svg class="route-svg" viewBox="0 0 360 280">
-            <path class="path-bad" d="M180,30 L180,250 L65,70 L295,210 L30,140 L330,140 L65,210 L295,70 Z" />
-            <circle class="depot-dot" cx="180" cy="30" r="10"/>
-            <circle class="stop-dot" style="stroke:var(--red);stroke-width:2" cx="180" cy="250" r="7"/>
-            <circle class="stop-dot" style="stroke:var(--red);stroke-width:2" cx="65"  cy="70"  r="7"/>
-            <circle class="stop-dot" style="stroke:var(--red);stroke-width:2" cx="295" cy="210" r="7"/>
-            <circle class="stop-dot" style="stroke:var(--red);stroke-width:2" cx="30"  cy="140" r="7"/>
-            <circle class="stop-dot" style="stroke:var(--red);stroke-width:2" cx="330" cy="140" r="7"/>
-            <circle class="stop-dot" style="stroke:var(--red);stroke-width:2" cx="65"  cy="210" r="7"/>
-            <circle class="stop-dot" style="stroke:var(--red);stroke-width:2" cx="295" cy="70"  r="7"/>
-          </svg>
-        </div>
-        <div class="col-stat">47 km · 2h30</div>
+      <div class="step reveal">
+        <div class="big">📝</div>
+        <h3>Vous saisissez vos adresses</h3>
+        <p>Votre dépôt de départ et la liste de vos clients, comme vous les écririez sur une enveloppe. Pas besoin de coordonnées GPS.</p>
+        <div class="ex">12 rue des Lilas, Lyon<br>5 av. Jean Jaurès, Villeurbanne<br>Livraison avant 11 h…</div>
       </div>
-      <div class="col good">
-        <div class="col-head">✓ OptRoute</div>
-        <div class="col-panel">
-          <svg class="route-svg" viewBox="0 0 360 280">
-            <path class="path-good draw" d="M180,30 L65,70 L30,140 L65,210 L180,250 L295,210 L330,140 L295,70 Z" />
-            <circle class="depot-dot" cx="180" cy="30" r="10"/>
-            <circle class="stop-dot" style="stroke:var(--green);stroke-width:2" cx="65"  cy="70"  r="7"/>
-            <circle class="stop-dot" style="stroke:var(--green);stroke-width:2" cx="30"  cy="140" r="7"/>
-            <circle class="stop-dot" style="stroke:var(--green);stroke-width:2" cx="65"  cy="210" r="7"/>
-            <circle class="stop-dot" style="stroke:var(--green);stroke-width:2" cx="180" cy="250" r="7"/>
-            <circle class="stop-dot" style="stroke:var(--green);stroke-width:2" cx="295" cy="210" r="7"/>
-            <circle class="stop-dot" style="stroke:var(--green);stroke-width:2" cx="330" cy="140" r="7"/>
-            <circle class="stop-dot" style="stroke:var(--green);stroke-width:2" cx="295" cy="70"  r="7"/>
-          </svg>
-        </div>
-        <div class="col-stat">31 km · 1h40</div>
+      <div class="step reveal">
+        <div class="big">🧮</div>
+        <h3>OptRoute calcule</h3>
+        <p>Il repère chaque adresse sur la carte, mesure les trajets <b>réels</b> entre elles, puis compare un nombre immense d'ordres possibles pour garder le meilleur.</p>
+        <div class="ex">📍 Adresses → carte<br>🛣️ Distances par la route<br>🏆 Meilleur ordre retenu</div>
+      </div>
+      <div class="step reveal">
+        <div class="big">🗺️</div>
+        <h3>Vous recevez la feuille de route</h3>
+        <p>L'ordre de passage, le trajet sur la carte, les kilomètres et l'heure d'arrivée estimée chez chaque client.</p>
+        <div class="ex">1. Client A — 08:42<br>2. Client B — 09:10<br>3. Client C — 09:35</div>
       </div>
     </div>
-    <div class="save-badge pop"><span class="pct">−34%</span><span class="lbl">de coûts sur chaque tournée</span></div>
   </div>
+</section>
 
-  <!-- ── 7 · LE CALCUL (ROI carburant) ── -->
-  <div class="slide slide-roi">
-    <div class="tag">Le calcul</div>
-    <h2>Seulement <span class="accent">20 €/mois</span> par véhicule</h2>
-
-    <div class="fuel-strip">
-      ⛽ 17 juin 2026 — Gasoil <span class="hl">1,814 €/L</span> · E10 1,816 · SP98 1,928 · E85 0,815 · GPL 0,979
+<!-- ANALOGIE : pourquoi un ordinateur -->
+<section class="dark">
+  <div class="wrap analogy">
+    <div class="reveal">
+      <div class="kicker" style="color:var(--gold)">Pourquoi un ordinateur ?</div>
+      <h2>Trop de combinaisons pour un humain</h2>
+      <p class="lead">Un GPS vous mène d'un point A à un point B. Mais pour <b>plusieurs</b> arrêts, la vraie question est : <i>« dans quel ordre ? »</i> Et le nombre de possibilités explose très vite.</p>
+      <div class="compare-line">Avec 10 clients, essayer tous les ordres à la main prendrait <b>des mois</b>. Un ordinateur en vient à bout en quelques secondes.</div>
     </div>
-
-    <div class="roi-balance">
-      <div class="rb-block save">
-        <span class="rb-cap">Carburant économisé</span>
-        <span class="rb-num">95 €<small>/mois</small></span>
-        <span class="rb-lbl">par véhicule*</span>
-      </div>
-      <div class="rb-op">−</div>
-      <div class="rb-block price">
-        <span class="rb-cap">Prix OptRoute</span>
-        <span class="rb-num">20 €<small>/mois</small></span>
-        <span class="rb-lbl">par véhicule, tout compris</span>
-      </div>
-      <div class="rb-op">=</div>
-      <div class="rb-block gain">
-        <span class="rb-cap">Votre gain net</span>
-        <span class="rb-num">+75 €<small>/mois</small></span>
-        <span class="rb-lbl">par véhicule</span>
+    <div class="reveal">
+      <div class="bignum" id="fact">3 628 800</div>
+      <p class="lead" style="margin-top:8px">façons différentes de visiter seulement 10 clients</p>
+      <div class="ladder">
+        <div><span>5 clients</span><b>120 ordres</b></div>
+        <div><span>8 clients</span><b>40 320 ordres</b></div>
+        <div><span>10 clients</span><b>3 628 800 ordres</b></div>
+        <div><span>15 clients</span><b>plus de 1 000 milliards</b></div>
       </div>
     </div>
-
-    <div class="cap">* −20 % de trajet ≈ <b>440 km/mois</b> × 1,814 €/L (≈ 12 L/100 km). <b>Et ce, × toute votre flotte.</b></div>
-
-    <div class="line"><b>Payer 20 €/mois pour ne pas en perdre 95</b><span class="muted"> — le choix est vite fait.</span></div>
   </div>
+</section>
 
-  <!-- ── 8 · CTA ── -->
-  <div class="slide slide-7">
-    <div class="eyebrow">Prêt à réduire vos coûts ?</div>
-    <h1>Essayez OptRoute<br>sur votre <span class="good">tournée</span></h1>
-    <div class="line muted" style="margin-bottom:clamp(20px,3vh,34px)">Moins de carburant · Plus de livraisons · Dès aujourd'hui</div>
-    <button class="btn" onclick="window.open('https://sunny-love-production-7a78.up.railway.app/','_blank')">Demander une démo →</button>
+<!-- CE QUE ÇA PREND EN COMPTE -->
+<section>
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="kicker">Pas seulement le plus court</div>
+      <h2>Il tient compte de votre réalité</h2>
+      <p class="lead">Le trajet le plus court sur le papier n'est pas toujours faisable. OptRoute respecte vos contraintes.</p>
+    </div>
+    <div class="chips">
+      <div class="chip reveal"><span class="ic">🛣️</span><div><h3>Routes réelles</h3><p>Les trajets sont calculés sur le réseau routier, pas en ligne droite.</p></div></div>
+      <div class="chip reveal"><span class="ic">🕘</span><div><h3>Créneaux horaires</h3><p>« Livrer entre 9 h et 11 h » : l'ordre est choisi pour arriver dans la fenêtre.</p></div></div>
+      <div class="chip reveal"><span class="ic">📦</span><div><h3>Capacité du véhicule</h3><p>Le chargement ne dépasse jamais ce que le véhicule peut transporter.</p></div></div>
+      <div class="chip reveal"><span class="ic">🤝</span><div><h3>Temps sur place</h3><p>Le temps passé chez chaque client (décharger, installer…) est compté dans la journée.</p></div></div>
+      <div class="chip reveal"><span class="ic">👷</span><div><h3>Horaires du chauffeur</h3><p>La tournée tient dans la durée de travail prévue.</p></div></div>
+      <div class="chip reveal"><span class="ic">🕐</span><div><h3>Heures d'arrivée</h3><p>Vous savez à quelle heure vous serez chez chacun — et vos clients aussi.</p></div></div>
+    </div>
   </div>
+</section>
 
-</div>
+<!-- RÉSULTATS / PRIX -->
+<section class="alt" id="prix">
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="kicker">Le calcul</div>
+      <h2>Ça coûte <span class="hl">20 € par mois</span> par véhicule. Ça en rapporte 95.</h2>
+      <p class="lead">Exemple : une tournée de 47 km à la main passe à 31 km avec OptRoute, soit <b>−34 %</b> de route.</p>
+    </div>
+    <div class="roi reveal">
+      <div class="rb save"><div class="lbl">Carburant économisé</div><div class="n">95 €<small>/mois</small></div><div class="sub">par véhicule*</div></div>
+      <div class="op">−</div>
+      <div class="rb price"><div class="lbl">Prix OptRoute</div><div class="n">20 €<small>/mois</small></div><div class="sub">par véhicule, tout compris</div></div>
+      <div class="op">=</div>
+      <div class="rb gain"><div class="lbl">Votre gain net</div><div class="n">+75 €<small>/mois</small></div><div class="sub">par véhicule — × toute votre flotte</div></div>
+    </div>
+    <p class="foot">* Estimation : −20 % de trajet ≈ 440 km/mois économisés, à environ 12 L/100 km et 1,814 €/L de gasoil (prix relevé le 17 juin 2026). Vos résultats dépendent de vos tournées.</p>
+  </div>
+</section>
 
-<nav class="nav">
-  <button id="prev" disabled>&#8592;</button>
-  <div class="dots" id="dots"></div>
-  <button id="next" class="cue">&#8594;</button>
-</nav>
+<!-- FAQ -->
+<section>
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="kicker">Questions fréquentes</div>
+      <h2>Vous vous demandez peut-être…</h2>
+    </div>
+    <div class="faq reveal">
+      <details><summary>Dois-je installer quelque chose ?</summary><p>Non. OptRoute s'utilise depuis un navigateur web : vous saisissez vos adresses, vous obtenez la tournée.</p></details>
+      <details><summary>Je ne suis pas à l'aise avec l'informatique, est-ce pour moi ?</summary><p>Oui. Si vous savez écrire une adresse, vous savez utiliser OptRoute. Il n'y a rien à paramétrer pour une première tournée.</p></details>
+      <details><summary>Que veut dire « optimiser » une tournée ?</summary><p>Choisir l'ordre de passage qui fait rouler le moins possible (ou le moins longtemps) tout en respectant vos contraintes : créneaux, capacité, horaires du chauffeur.</p></details>
+      <details><summary>Et si j'ai des horaires imposés chez certains clients ?</summary><p>Vous les indiquez, et OptRoute organise l'ordre pour arriver dans le créneau demandé.</p></details>
+      <details><summary>Combien de temps faut-il pour obtenir la tournée ?</summary><p>Quelques secondes, contre 30 à 60 minutes pour une organisation manuelle.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="dark cta">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Essayez OptRoute sur votre prochaine tournée</h2>
+      <p class="lead">Moins de carburant, moins de retards, plus de temps pour vos clients.</p>
+      <a class="btn" href="https://sunny-love-production-7a78.up.railway.app/" target="_blank" rel="noopener">Ouvrir l'application →</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>© OptRoute</footer>
 
 <script>
-  const slides  = document.querySelectorAll('.slide');
-  const total   = slides.length;
-  let cur = 0;
-  let interacted = false;
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 400, H = 300;
+  const DEPOT = { x: 200, y: 150 };
+  const KM_PER_PX = 0.12;      // fictitious scale for the demo
+  let mode = 'bad';
+  const KMH = 40;              // average speed for time estimate
+  const el = (n, a = {}, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  const dotsEl   = document.getElementById('dots');
-  const prevBtn  = document.getElementById('prev');
-  const nextBtn  = document.getElementById('next');
-  const slideNum = document.getElementById('slideNum');
-  const progress = document.getElementById('progress');
+  function tourLength(order, pts) {          // depot -> order -> depot
+    let t = 0, prev = DEPOT;
+    for (const i of order) { t += dist(prev, pts[i]); prev = pts[i]; }
+    return t + dist(prev, DEPOT);
+  }
+  function optimize(pts) {                    // nearest neighbour + 2-opt
+    const n = pts.length; if (n < 2) return pts.map((_, i) => i);
+    const left = new Set(pts.map((_, i) => i)); const o = []; let cur = DEPOT;
+    while (left.size) { let b = -1, bd = 1e9; for (const i of left) { const d = dist(cur, pts[i]); if (d < bd) { bd = d; b = i; } } o.push(b); left.delete(b); cur = pts[b]; }
+    let improved = true;
+    while (improved) {
+      improved = false;
+      for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) {
+        const c = o.slice(0, i).concat(o.slice(i, j + 1).reverse(), o.slice(j + 1));
+        if (tourLength(c, pts) < tourLength(o, pts) - 1e-6) { o.splice(0, n, ...c); improved = true; }
+      }
+    }
+    return o;
+  }
 
-  slides.forEach((_, i) => {
-    const d = document.createElement('div');
-    d.className = 'dot-nav' + (i === 0 ? ' on' : '');
-    d.addEventListener('click', () => goTo(i));
-    dotsEl.appendChild(d);
-  });
-
-  function replayAnimations(slide) {
-    slide.querySelectorAll('.draw, .pop, .cand, .optimal').forEach(el => {
-      const a = el.style.animation;
-      el.style.animation = 'none';
-      void el.offsetWidth;
-      el.style.animation = a || '';
+  function baseMap(svg) {
+    svg.innerHTML = '';
+    for (let x = 0; x <= W; x += 40) el('line', { class: 'grid', x1: x, y1: 0, x2: x, y2: H }, svg);
+    for (let y = 0; y <= H; y += 40) el('line', { class: 'grid', x1: 0, y1: y, x2: W, y2: y }, svg);
+  }
+  function drawRoute(svg, order, pts, color, animate) {
+    const path = [DEPOT, ...order.map(i => pts[i]), DEPOT];
+    const line = el('polyline', { class: 'route-line', stroke: color, points: path.map(p => p.x + ',' + p.y).join(' ') }, svg);
+    if (animate) {
+      const len = line.getTotalLength ? line.getTotalLength() : 1500;
+      line.style.strokeDasharray = len; line.style.strokeDashoffset = len;
+      line.getBoundingClientRect();
+      line.style.transition = 'stroke-dashoffset 1.1s ease'; line.style.strokeDashoffset = 0;
+    }
+    const g = el('g', { class: 'depot' }, svg);
+    el('rect', { x: DEPOT.x - 13, y: DEPOT.y - 13, width: 26, height: 26, rx: 7 }, g);
+    el('text', { x: DEPOT.x, y: DEPOT.y }, g).textContent = 'D';
+    order.forEach((idx, rank) => {
+      const p = pts[idx];
+      const s = el('g', { class: 'stop' }, svg);
+      el('circle', { cx: p.x, cy: p.y, r: 11 }, s);
+      el('text', { x: p.x, y: p.y }, s).textContent = (mode === 'good' || svg.id === 'heroMap') ? rank + 1 : idx + 1;
     });
   }
+  const fmtKm = d => (d * KM_PER_PX).toFixed(0) + ' km';
+  const fmtT = d => { const m = Math.round(d * KM_PER_PX / KMH * 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; };
 
-  // Slide 1: drive the truck along the badly-planned route while a live
-  // odometer climbs, so the wasted distance is tangible.
-  const TRUCK_KM = 47;
-  const TRUCK_DUR = 11000;
-  let kmRAF;
-  function runSlide1() {
-    const truck = document.getElementById('truckG');
-    const motion = document.getElementById('truckMotion');
-    const kmEl = document.getElementById('kmCount');
-    if (truck) truck.setAttribute('opacity', '1');
-    if (motion && motion.beginElement) { try { motion.beginElement(); } catch (e) {} }
-    if (kmEl) {
-      cancelAnimationFrame(kmRAF);
-      const start = performance.now();
-      (function tick(now) {
-        const p = Math.min(1, (now - start) / TRUCK_DUR);
-        kmEl.textContent = Math.round(p * TRUCK_KM);
-        if (p < 1) kmRAF = requestAnimationFrame(tick);
-      })(performance.now());
+  /* ---------- HERO (fixed example) ---------- */
+  const heroPts = [{x:300,y:60},{x:90,y:230},{x:330,y:210},{x:70,y:80},{x:240,y:255},{x:130,y:150},{x:350,y:120}];
+  const heroBadOrder = [0,1,2,3,4,5,6];
+  let heroGoodOrder = optimize(heroPts);
+  (function hero() {
+    const svg = document.getElementById('heroMap');
+    let showGood = false;
+    function render() {
+      baseMap(svg);
+      // draw bad faintly, then good on top
+      const path = [DEPOT, ...heroBadOrder.map(i => heroPts[i]), DEPOT];
+      el('polyline', { class: 'route-line', stroke: showGood ? '#e0453a55' : '#e0453a', points: path.map(p => p.x + ',' + p.y).join(' '), 'stroke-dasharray': showGood ? '2 9' : 'none' }, svg);
+      if (showGood) drawRoute(svg, heroGoodOrder, heroPts, '#14a36f', true);
+      else {
+        const g = el('g', { class: 'depot' }, svg);
+        el('rect', { x: DEPOT.x - 13, y: DEPOT.y - 13, width: 26, height: 26, rx: 7 }, g); el('text', { x: DEPOT.x, y: DEPOT.y }, g).textContent = 'D';
+        heroPts.forEach((p, i) => { const s = el('g', { class: 'stop' }, svg); el('circle', { cx: p.x, cy: p.y, r: 11 }, s); el('text', { x: p.x, y: p.y }, s).textContent = i + 1; });
+      }
     }
-  }
-  window.runSlide1 = runSlide1;
+    const bad = tourLength(heroBadOrder, heroPts), good = tourLength(heroGoodOrder, heroPts);
+    document.getElementById('heroBad').textContent = '🔴 À la main : ' + fmtKm(bad);
+    document.getElementById('heroGood').textContent = '🟢 OptRoute : ' + fmtKm(good) + ' (−' + Math.round((1 - good / bad) * 100) + '%)';
+    render();
+    setInterval(() => { showGood = !showGood; render(); }, 3200);
+  })();
 
-  function goTo(n) {
-    slides[cur].classList.remove('active');
-    dotsEl.children[cur].classList.remove('on');
-    cur = Math.max(0, Math.min(total - 1, n));
-    slides[cur].classList.add('active');
-    slides[cur].scrollTop = 0;
-    replayAnimations(slides[cur]);
-    dotsEl.children[cur].classList.add('on');
-    prevBtn.disabled = cur === 0;
-    nextBtn.disabled = cur === total - 1;
-    slideNum.textContent = String(cur + 1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
-    progress.style.width = ((cur + 1) / total * 100) + '%';
-    if (cur === 0) runSlide1();
-    if (!interacted) { interacted = true; nextBtn.classList.remove('cue'); }
+  /* ---------- INTERACTIVE DEMO ---------- */
+  let pts = [];
+  const svg = document.getElementById('demoMap');
+  const tabBad = document.getElementById('tabBad'), tabGood = document.getElementById('tabGood');
+  function randomPts(n) {
+    const a = [];
+    while (a.length < n) { const p = { x: 30 + Math.random() * 340, y: 30 + Math.random() * 240 }; if (dist(p, DEPOT) > 40 && a.every(q => dist(p, q) > 45)) a.push(p); }
+    return a;
   }
-
-  prevBtn.addEventListener('click', () => goTo(cur - 1));
-  nextBtn.addEventListener('click', () => goTo(cur + 1));
-  document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(cur + 1);
-    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goTo(cur - 1);
+  function render(animate) {
+    baseMap(svg);
+    const n = pts.length;
+    const badOrder = pts.map((_, i) => i);
+    const goodOrder = optimize(pts);
+    const order = mode === 'good' ? goodOrder : badOrder;
+    if (n) drawRoute(svg, order, pts, mode === 'good' ? '#14a36f' : '#e0453a', animate);
+    else {
+      const g = el('g', { class: 'depot' }, svg); el('rect', { x: DEPOT.x - 13, y: DEPOT.y - 13, width: 26, height: 26, rx: 7 }, g); el('text', { x: DEPOT.x, y: DEPOT.y }, g).textContent = 'D';
+      const t = el('text', { x: 200, y: 250, 'text-anchor': 'middle', fill: '#5f6880', 'font-size': 15 }, svg); t.textContent = 'Cliquez pour ajouter un client';
+    }
+    const dBad = n ? tourLength(badOrder, pts) : 0, dGood = n ? tourLength(goodOrder, pts) : 0;
+    const d = mode === 'good' ? dGood : dBad;
+    document.getElementById('sKm').textContent = n ? fmtKm(d) : '—';
+    document.getElementById('sTime').textContent = n ? fmtT(d) : '—';
+    const save = dBad > 0 ? Math.round((1 - dGood / dBad) * 100) : 0;
+    document.getElementById('sSave').textContent = n ? (save > 0 ? '−' + save + ' % de route' : 'Déjà optimal') : '—';
+  }
+  function setMode(m) {
+    mode = m;
+    tabBad.className = m === 'bad' ? 'on bad' : ''; tabGood.className = m === 'good' ? 'on good' : '';
+    render(true);
+  }
+  tabBad.onclick = () => setMode('bad'); tabGood.onclick = () => setMode('good');
+  document.getElementById('shuffle').onclick = () => { pts = randomPts(8); render(true); };
+  document.getElementById('clear').onclick = () => { pts = []; render(false); };
+  svg.addEventListener('click', e => {
+    if (pts.length >= 12) return;
+    const r = svg.getBoundingClientRect();
+    const p = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+    if (dist(p, DEPOT) < 24) return;
+    pts.push(p); render(false);
   });
+  pts = randomPts(8); render(false);
 
-  // Swipe
-  let tx0 = null, ty0 = null;
-  document.addEventListener('touchstart', e => { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });
-  document.addEventListener('touchend', e => {
-    if (tx0 === null) return;
-    const dx = e.changedTouches[0].clientX - tx0;
-    const dy = e.changedTouches[0].clientY - ty0;
-    tx0 = ty0 = null;
-    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
-    dx < 0 ? goTo(cur + 1) : goTo(cur - 1);
-  }, { passive: true });
-
-  // Kick off the slide-1 truck on first load.
-  window.addEventListener('load', runSlide1);
-
-  // Initialise counter + progress for the current total (slides may change).
-  slideNum.textContent = '01 / ' + String(total).padStart(2, '0');
-  progress.style.width = (100 / total) + '%';
+  /* ---------- scroll reveal + counter ---------- */
+  const fact = document.getElementById('fact');
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); io.unobserve(e.target);
+    if (e.target.contains(fact) && !fact.dataset.done) {
+      fact.dataset.done = 1; const t0 = performance.now();
+      (function tick(now) { const p = Math.min(1, (now - t0) / 1600), v = Math.floor((1 - Math.pow(1 - p, 3)) * 3628800); fact.textContent = (p < 1 ? v : 3628800).toLocaleString('fr-FR'); if (p < 1) requestAnimationFrame(tick); })(t0);
+    }
+  }), { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(e => io.observe(e));
+})();
 </script>
 </body>
 </html>
-
