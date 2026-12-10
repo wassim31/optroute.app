@@ -229,13 +229,14 @@
   <input type="range" id="nVeh" min="1" max="50" value="5" aria-label="Nombre de véhicules" />
   <div class="vlabel"><span id="vVal">5</span> véhicules</div>
   <div class="roi">
-    <div class="rb save"><div class="hd"><svg class="i"><use href="#fuel"/></svg>Carburant économisé</div><div class="n" id="rSave">475 €</div><small>par mois</small></div>
+    <div class="rb save"><div class="hd"><svg class="i"><use href="#fuel"/></svg>Carburant économisé</div><div class="n" id="rSave">—</div><small>sur 1 an</small></div>
     <div class="op">−</div>
-    <div class="rb price"><div class="hd"><svg class="i"><use href="#tag"/></svg>OptRoute · 20 €/véhicule</div><div class="n" id="rPrice">100 €</div><small>par mois</small></div>
+    <div class="rb price"><div class="hd"><svg class="i"><use href="#tag"/></svg>OptRoute</div><div class="n" id="rPrice">—</div><small>40 000 DA par véhicule, une fois</small></div>
     <div class="op">=</div>
-    <div class="rb gain"><div class="hd"><svg class="i"><use href="#gain"/></svg>Gain net</div><div class="n" id="rGain">+375 €</div><small>par mois</small></div>
+    <div class="rb gain"><div class="hd"><svg class="i"><use href="#gain"/></svg>Gain net</div><div class="n" id="rGain">—</div><small>la 1<sup>re</sup> année</small></div>
   </div>
-  <p class="foot">Estimation : −20 % de trajet ≈ 440 km/mois par véhicule, ~12 L/100 km, gasoil 1,814 €/L (17 juin 2026).</p>
+  <p class="sub" style="margin-top:22px">Rentabilisé en <b id="rPay">—</b></p>
+  <p class="foot">Estimation : un camion dépense environ 4 000 DA de carburant par jour (26 jours/mois ≈ 104 000 DA). Avec −20 % de trajet : ≈ 20 800 DA économisés par mois et par véhicule.</p>
 </div></section>
 
 <!-- CTA -->
@@ -358,11 +359,12 @@
 
   /* roi slider */
   const vs=document.getElementById('nVeh');
-  function roi(){const n=+vs.value;
+  function roi(){const n=+vs.value,m=4000*26*0.2,f=x=>x.toLocaleString('fr-FR')+' DA';
     document.getElementById('vVal').textContent=n;
-    document.getElementById('rSave').textContent=(n*95).toLocaleString('fr-FR')+' €';
-    document.getElementById('rPrice').textContent=(n*20).toLocaleString('fr-FR')+' €';
-    document.getElementById('rGain').textContent='+'+(n*75).toLocaleString('fr-FR')+' €';}
+    document.getElementById('rSave').textContent=f(n*m*12);
+    document.getElementById('rPrice').textContent=f(n*40000);
+    document.getElementById('rGain').textContent='+'+f(n*(m*12-40000));
+    document.getElementById('rPay').textContent=(40000/m).toFixed(1).replace('.',',')+' mois';}
   vs.oninput=roi;roi();
 
   /* reveal */
