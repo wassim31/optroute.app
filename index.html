@@ -77,6 +77,20 @@
   .nm.off { fill:#8b94aa; font-weight:600; font-size:10px; }
   .stat.pay .paybar { height:14px; background:#efe9dd; border-radius:7px; overflow:hidden; margin:8px 0; } .stat.pay .paybar b { display:block; height:100%; width:0; background:var(--gold); border-radius:7px; transition:width .9s cubic-bezier(.2,.8,.2,1); }
   .payTxt { font-weight:700; font-size:15px; } .stat.pay.ok { background:var(--green-bg); border-color:#b6e6d2; } .stat.pay.ok .paybar b { background:var(--green); } .stat.pay.ok .payTxt { color:var(--green); }
+  .chart { max-width:760px; margin:30px auto 0; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px 20px 18px; box-shadow:0 20px 50px rgba(20,33,61,.08); }
+  .plot { position:relative; height:240px; display:flex; align-items:flex-end; gap:8px; border-bottom:2px solid var(--ink); padding:0 4px; }
+  .plot .col { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; cursor:pointer; position:relative; }
+  .plot .col b { position:relative; width:100%; max-width:46px; border-radius:8px 8px 0 0; background:var(--gold); height:0; transition:height .9s cubic-bezier(.2,.8,.2,1), filter .15s; }
+  .plot .col.ok b { background:var(--green); } .plot .col:hover b { filter:brightness(1.08); }
+  .plot .col.sel b { outline:3px solid var(--navy); outline-offset:2px; }
+  .plot .col em { position:absolute; top:-18px; left:50%; transform:translateX(-50%); white-space:nowrap; font-style:normal; font-size:12px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .plot .col.ok em { color:var(--green); }
+  .thr { position:absolute; left:0; right:0; border-top:2px dashed var(--navy); pointer-events:none; }
+  .thr span { position:absolute; left:6px; top:-22px; font-size:12px; font-weight:800; color:var(--navy); background:var(--card); padding:0 6px; }
+  .xl { display:flex; gap:8px; padding:6px 4px 0; } .xl span { flex:1; text-align:center; font-weight:700; font-size:14px; } .xl span.on { color:var(--green); }
+  .xt { text-align:center; font-size:13px; color:var(--muted); margin-top:2px; }
+  .legend { display:flex; gap:18px; justify-content:center; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:12px; } .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .chart .cap { margin-top:14px; padding:14px 16px; border-radius:12px; background:#f6f2ea; font-weight:700; font-size:17px; } .chart .cap.ok { background:var(--green-bg); color:var(--green); }
   .route-list { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:12px; font-size:13px; color:var(--muted); }
   .route-list b { color:var(--ink); margin-right:2px; }
   .route-list span { background:#f6f2ea; border-radius:99px; padding:3px 10px; font-weight:600; color:var(--ink); }
@@ -216,6 +230,22 @@
         <div class="paybar"><b id="payBar"></b></div><div class="payTxt" id="payTxt">—</div></div>
       <p class="hint" style="margin:0">Démo simplifiée : positions approximatives des communes d'Oran, distance estimée à vol d'oiseau × 1,3. Base : gasoil à 30 DA/L ; une tournée de 8 clients à la main coûte 4 000 DA (≈ 133 L) par jour, proportionnel au nombre de clients.</p>
     </div>
+  </div>
+</div></section>
+
+<!-- SEUIL DE RENTABILITÉ -->
+<section id="seuil"><div class="wrap">
+  <h2>Dès 8 clients par jour, OptRoute se paie tout seul</h2>
+  <p class="sub">Économie de carburant par mois, selon le nombre de clients livrés par jour. Cliquez sur une barre.</p>
+  <div class="chart reveal">
+    <div class="plot" id="plot">
+      <div class="thr" id="thr"><span>Abonnement 40 000 DA</span></div>
+    </div>
+    <div class="xl" id="xl"></div>
+    <div class="xt">clients par jour</div>
+    <div class="legend"><span><i style="background:var(--gold)"></i>Économie inférieure à l'abonnement</span><span><i style="background:var(--green)"></i>Abonnement remboursé</span></div>
+    <div class="cap" id="chartCap">—</div>
+    <p class="hint">Exemple : −40 % de carburant, 4 000 DA par jour pour 8 clients, 26 jours par mois, gasoil à 30 DA/L.</p>
   </div>
 </div></section>
 
@@ -421,6 +451,24 @@ const COMMUNES=[['Es Senia',-0.632,35.645],['Hassi Ammar',-0.585,35.655],['Hassi
     document.getElementById('rPrice').textContent=f(fee);document.getElementById('rPack').textContent='abonnement pour tous vos véhicules (jusqu\'à '+(n<=5?5:10)+')';
     document.getElementById('rGain').textContent=f(fuel-fee);}
   vs.oninput=roi;roi();
+
+
+  /* break-even chart */
+  (function(){
+    const PRICE=40000,MAXV=70000,GAIN=0.4,N=[2,3,4,5,6,7,8,9,10,11,12],plot=document.getElementById('plot'),xl=document.getElementById('xl'),cap=document.getElementById('chartCap');
+    const val=n=>4000*n/8*26*GAIN,f=x=>Math.round(x).toLocaleString('fr-FR')+' DA';
+    document.getElementById('thr').style.bottom=(PRICE/MAXV*100)+'%';
+    const cols=N.map(n=>{const c=document.createElement('div');c.className='col'+(val(n)>=PRICE?' ok':'');
+      c.innerHTML='<b><em>'+Math.round(val(n)/1000)+' k</em></b>';plot.appendChild(c);
+      const l=document.createElement('span');l.textContent=n;xl.appendChild(l);c.onclick=()=>sel(n);return c;});
+    const labels=xl.children;
+    function sel(n){cols.forEach((c,i)=>c.classList.toggle('sel',N[i]===n));[...labels].forEach((l,i)=>l.classList.toggle('on',N[i]===n&&val(n)>=PRICE));
+      const v=val(n),ok=v>=PRICE;cap.className='cap'+(ok?' ok':'');
+      cap.textContent=n+' clients/jour : '+f(v)+' économisés par mois'+(ok?' − 40 000 DA d\'abonnement = +'+f(v-PRICE)+' de gain net':' : il manque '+f(PRICE-v)+' pour rembourser l\'abonnement');}
+    sel(8);
+    const draw=()=>cols.forEach((c,i)=>{c.querySelector('b').style.height=(val(N[i])/MAXV*100)+'%';});
+    new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){draw();o.disconnect();}},{threshold:.25}).observe(plot);
+  })();
 
   /* reveal */
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
