@@ -61,6 +61,14 @@
   .tools button:hover { border-color:var(--ink); }
   .stats { display:grid; gap:12px; }
   .stat { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 20px; }
+  .cmp-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 18px; }
+  .cmp-card .lbl { display:flex; gap:8px; align-items:center; font-size:14px; color:var(--muted); font-weight:700; margin-bottom:8px; }
+  .cmp-card .lbl .i { color:var(--blue); }
+  .bar { display:grid; grid-template-columns:70px 1fr auto; gap:10px; align-items:center; font-size:14px; margin:5px 0; }
+  .bar span { color:var(--muted); font-weight:600; } .bar em { font-style:normal; font-weight:800; font-variant-numeric:tabular-nums; min-width:64px; text-align:right; }
+  .bar i { display:block; height:12px; background:#efe9dd; border-radius:6px; overflow:hidden; } .bar b { display:block; height:100%; width:0; border-radius:6px; transition:width .9s cubic-bezier(.2,.8,.2,1); }
+  .bar.bad b { background:var(--red); } .bar.good b { background:var(--green); } .bar.bad em { color:var(--red); } .bar.good em { color:var(--green); }
+  .delta { margin-top:8px; font-weight:800; font-size:18px; color:var(--green); background:var(--green-bg); border-radius:10px; padding:6px 12px; text-align:center; }
   .stat .val { font-size:34px; font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; }
   .stat.save { background:var(--green-bg); border-color:#b6e6d2; } .stat.save .val { color:var(--green); }
   .hint { font-size:14px; color:var(--muted); margin-top:10px; }
@@ -177,10 +185,20 @@
       <p class="hint">Cliquez sur la carte pour ajouter un client (12 max). D = dépôt.</p>
     </div>
     <div class="stats">
-      <div class="stat"><div class="lbl"><svg class="i"><use href="#route"/></svg>Distance</div><div class="val" id="sKm">—</div></div>
-      <div class="stat"><div class="lbl"><svg class="i"><use href="#clock"/></svg>Temps</div><div class="val" id="sTime">—</div></div>
-      <div class="stat save"><div class="lbl"><svg class="i"><use href="#euro"/></svg>Économie</div><div class="val" id="sSave">—</div></div>
-      <p class="hint" style="margin:0">Démo simplifiée, à vol d'oiseau.</p>
+      <div class="cmp-card"><div class="lbl"><svg class="i"><use href="#route"/></svg>Distance</div>
+        <div class="bar bad"><span>À la main</span><i><b id="kmBadBar"></b></i><em id="kmBad">—</em></div>
+        <div class="bar good"><span>OptRoute</span><i><b id="kmGoodBar"></b></i><em id="kmGood">—</em></div>
+        <div class="delta" id="kmDelta">—</div></div>
+      <div class="cmp-card"><div class="lbl"><svg class="i"><use href="#clock"/></svg>Temps de route</div>
+        <div class="bar bad"><span>À la main</span><i><b id="tBadBar"></b></i><em id="tBad">—</em></div>
+        <div class="bar good"><span>OptRoute</span><i><b id="tGoodBar"></b></i><em id="tGood">—</em></div>
+        <div class="delta" id="tDelta">—</div></div>
+      <div class="cmp-card"><div class="lbl"><svg class="i"><use href="#fuel"/></svg>Carburant</div>
+        <div class="bar bad"><span>À la main</span><i><b id="fBadBar"></b></i><em id="fBad">—</em></div>
+        <div class="bar good"><span>OptRoute</span><i><b id="fGoodBar"></b></i><em id="fGood">—</em></div>
+        <div class="delta" id="fDelta">—</div></div>
+      <div class="stat save"><div class="lbl"><svg class="i"><use href="#gain"/></svg>Économie sur un mois (26 jours)</div><div class="val" id="sMonth">—</div><div class="hint" style="margin:2px 0 0" id="sMonthSub"></div></div>
+      <p class="hint" style="margin:0">Démo simplifiée (à vol d'oiseau). Base : 4 000 DA de carburant par jour avec la tournée à la main.</p>
     </div>
   </div>
 </div></section>
@@ -288,6 +306,7 @@
       if(k<1&&t.isConnected)requestAnimationFrame(f);else if(t.isConnected)t.remove();})(t0);
   }
   const fmtKm=d=>Math.round(d*KM)+' km';
+  const fmtMin=m=>{m=Math.round(m);return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min';};
   const fmtT=d=>{const m=Math.round(d*KM/KMH*60);return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min';};
 
   /* hero */
@@ -319,9 +338,17 @@
         el('polyline',{class:'route-line',stroke:mode==='good'?'#14a36f':'#e0453a',points:pl},svg);depot(svg);stops(svg,o,pts,mode==='good');}
     }else{depot(svg);el('text',{x:200,y:250,'text-anchor':'middle',fill:'#5f6880','font-size':16},svg).textContent='Cliquez pour ajouter un client';}
     const dB=n?tour(bo,pts):0,dG=n?tour(go,pts):0,d=mode==='good'?dG:dB,s=dB>0?Math.round((1-dG/dB)*100):0;
-    document.getElementById('sKm').textContent=n?fmtKm(d):'—';
-    document.getElementById('sTime').textContent=n?fmtT(d):'—';
-    document.getElementById('sSave').textContent=n?(s>0?'−'+s+' %':'Déjà optimal'):'—';
+    const set=(k,vb,vg,fmt,unit,max)=>{const q=x=>document.getElementById(k+x);
+      q('Bad').textContent=n?fmt(vb):'—';q('Good').textContent=n?fmt(vg):'—';
+      q('BadBar').style.width=n&&max?(vb/max*100)+'%':'0';q('GoodBar').style.width=n&&max?(vg/max*100)+'%':'0';
+      q('Delta').textContent=n?(vb-vg>1e-6?'−'+unit(vb-vg)+'  ('+s+' %)':'Déjà optimal'):'—';};
+    const kmB=dB*KM,kmG=dG*KM,mB=kmB/KMH*60,mG=kmG/KMH*60,lB=kmB*0.12,lG=kmG*0.12;
+    set('km',kmB,kmG,v=>Math.round(v)+' km',v=>Math.round(v)+' km',kmB);
+    set('t',mB,mG,v=>fmtMin(v),v=>fmtMin(v),mB);
+    set('f',lB,lG,v=>v.toFixed(1).replace('.',',')+' L',v=>v.toFixed(1).replace('.',',')+' L  ≈ '+Math.round(v/lB*4000)+' DA',lB);
+    const dm=(lB-lG)/lB*4000*26;
+    document.getElementById('sMonth').textContent=n?'≈ '+Math.round(dm).toLocaleString('fr-FR')+' DA':'—';
+    document.getElementById('sMonthSub').textContent=n?'et '+Math.round((mB-mG)*26/60)+' h de conduite en moins, par véhicule':'';
   }
   function setMode(m){mode=m;tabBad.className=m==='bad'?'on bad':'';tabGood.className=m==='good'?'on good':'';render(true);}
   tabBad.onclick=()=>setMode('bad');tabGood.onclick=()=>setMode('good');
