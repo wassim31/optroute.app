@@ -73,6 +73,12 @@
   .cmp-card.fuel .lbl { font-size:16px; color:var(--green); } .cmp-card.fuel .lbl .i { color:var(--green); width:1.3em; height:1.3em; }
   .cmp-card.fuel .bar i { height:16px; } .cmp-card.fuel .delta { font-size:26px; padding:12px; margin-top:12px; background:var(--green); color:#fff; }
   .stat.save .val { font-size:46px; }
+  .stop text.nm, .nm { font:700 11px 'Segoe UI',sans-serif; fill:var(--navy); dominant-baseline:central; paint-order:stroke; stroke:#f1ece2; stroke-width:3px; pointer-events:none; }
+  .route-list { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:12px; font-size:13px; color:var(--muted); }
+  .route-list b { color:var(--ink); margin-right:2px; }
+  .route-list span { background:#f6f2ea; border-radius:99px; padding:3px 10px; font-weight:600; color:var(--ink); }
+  .route-list .rl-d { background:var(--gold); color:var(--navy); }
+  .route-list .rl-s i { font-style:normal; display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; border-radius:50%; background:var(--blue); color:#fff; font-size:11px; margin-right:6px; }
   .stat .val { font-size:34px; font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; }
   .stat.save { background:var(--green-bg); border-color:#b6e6d2; } .stat.save .val { color:var(--green); }
   .hint { font-size:14px; color:var(--muted); margin-top:10px; }
@@ -186,6 +192,7 @@
         <button id="shuffle">Nouveaux clients</button>
         <button id="clear">Effacer</button>
       </div>
+      <div class="route-list" id="routeList"></div>
       <p class="hint">Cliquez sur la carte pour ajouter un client (12 max). D = dépôt.</p>
     </div>
     <div class="stats">
@@ -292,14 +299,15 @@
     for(let x=0;x<=W;x+=40)el('line',{class:'grid',x1:x,y1:0,x2:x,y2:H},svg);
     for(let y=0;y<=H;y+=40)el('line',{class:'grid',x1:0,y1:y,x2:W,y2:y},svg);}
   function depot(svg){const g=el('g',{class:'depot'},svg);el('rect',{x:DEPOT.x-13,y:DEPOT.y-13,width:26,height:26,rx:7},g);el('text',{x:DEPOT.x,y:DEPOT.y},g).textContent='D';}
-  function stops(svg,order,p,numbered){order.forEach((idx,r)=>{const s=el('g',{class:'stop'},svg);el('circle',{cx:p[idx].x,cy:p[idx].y,r:11},s);el('text',{x:p[idx].x,y:p[idx].y},s).textContent=numbered?r+1:idx+1;});}
+  function stops(svg,order,p,numbered,labels){order.forEach((idx,r)=>{const s=el('g',{class:'stop'},svg);el('circle',{cx:p[idx].x,cy:p[idx].y,r:11},s);el('text',{x:p[idx].x,y:p[idx].y},s).textContent=numbered?r+1:idx+1;
+      if(labels&&p[idx].name){const q=p[idx],right=q.x<W-95;el('text',{class:'nm',x:q.x+(right?16:-16),y:q.y+1,'text-anchor':right?'start':'end'},svg).textContent=q.name;}});}
   function route(svg,order,p,color,numbered){
     const path=[DEPOT,...order.map(i=>p[i]),DEPOT],pl=path.map(q=>q.x+','+q.y).join(' ');
     const line=el('polyline',{class:'route-line',stroke:color,points:pl},svg);
     const len=line.getTotalLength?line.getTotalLength():1500;
     line.style.strokeDasharray=len;line.style.strokeDashoffset=len;line.getBoundingClientRect();
     line.style.transition='stroke-dashoffset 1.2s ease';line.style.strokeDashoffset=0;
-    depot(svg);stops(svg,order,p,numbered);
+    depot(svg);stops(svg,order,p,numbered,p===pts);
     // truck driving along the route
     const t=el('circle',{class:'truck',r:8},svg);
     const segs=[];let tot=0;for(let i=0;i<path.length-1;i++){const d=dist(path[i],path[i+1]);segs.push(d);tot+=d;}
@@ -334,14 +342,18 @@
 
   /* demo */
   const svg=document.getElementById('demoMap'),tabBad=document.getElementById('tabBad'),tabGood=document.getElementById('tabGood');
-  function rnd(n){const a=[];while(a.length<n){const p={x:30+Math.random()*340,y:30+Math.random()*240};if(dist(p,DEPOT)>40&&a.every(q=>dist(p,q)>45))a.push(p);}return a;}
+const COMMUNES=['Es Senia','Hassi Ammar','Hassi Bounif','Bir El Djir','Sidi Chami','El Kerma','Gdyel','Arzew','Aïn El Turck','Mers El Kébir','Boutlelis','Misserghin','Oued Tlelat','Tafraoui','Bethioua','Sidi El Bachir','Maraval','Canastel'];
+  function named(a){const used=new Set(a.map(p=>p.name).filter(Boolean)),pool=COMMUNES.filter(c=>!used.has(c)).sort(()=>Math.random()-.5);
+    a.forEach(p=>{if(!p.name)p.name=pool.length?pool.pop():'Oran';});return a;}
+  function rnd(n){const a=[];while(a.length<n){const p={x:30+Math.random()*340,y:30+Math.random()*240};if(dist(p,DEPOT)>40&&a.every(q=>dist(p,q)>64))a.push(p);}return a;}
   function render(anim){
     base(svg);const n=pts.length,bo=pts.map((_,i)=>i),go=optimize(pts),o=mode==='good'?go:bo;
     if(n){ if(anim)route(svg,o,pts,mode==='good'?'#14a36f':'#e0453a',mode==='good');
       else{const pl=[DEPOT,...o.map(i=>pts[i]),DEPOT].map(q=>q.x+','+q.y).join(' ');
-        el('polyline',{class:'route-line',stroke:mode==='good'?'#14a36f':'#e0453a',points:pl},svg);depot(svg);stops(svg,o,pts,mode==='good');}
+        el('polyline',{class:'route-line',stroke:mode==='good'?'#14a36f':'#e0453a',points:pl},svg);depot(svg);stops(svg,o,pts,mode==='good',true);}
     }else{depot(svg);el('text',{x:200,y:250,'text-anchor':'middle',fill:'#5f6880','font-size':16},svg).textContent='Cliquez pour ajouter un client';}
     const dB=n?tour(bo,pts):0,dG=n?tour(go,pts):0,d=mode==='good'?dG:dB,s=dB>0?Math.round((1-dG/dB)*100):0;
+    document.getElementById('routeList').innerHTML=n?'<b>Ordre de passage :</b> <span class="rl-d">Dépôt (Oran)</span>'+o.map((i,r)=>'<span class="rl-s"><i>'+(r+1)+'</i>'+pts[i].name+'</span>').join('')+'<span class="rl-d">Retour dépôt</span>':'';
     const set=(k,vb,vg,fmt,unit,max)=>{const q=x=>document.getElementById(k+x);
       q('Bad').textContent=n?fmt(vb):'—';q('Good').textContent=n?fmt(vg):'—';
       q('BadBar').style.width=n&&max?(vb/max*100)+'%':'0';q('GoodBar').style.width=n&&max?(vg/max*100)+'%':'0';
@@ -357,11 +369,11 @@
   function setMode(m){mode=m;tabBad.className=m==='bad'?'on bad':'';tabGood.className=m==='good'?'on good':'';render(true);}
   tabBad.onclick=()=>setMode('bad');tabGood.onclick=()=>setMode('good');
   function rndGain(n){let best=rnd(n),bg=-1;for(let k=0;k<1500;k++){const p=k?rnd(n):best,bo=p.map((_,i)=>i),g=1-tour(optimize(p),p)/tour(bo,p);if(g>bg){bg=g;best=p;}if(g>=0.4)break;}return best;}
-  document.getElementById('shuffle').onclick=()=>{pts=rndGain(Math.max(4,pts.length));render(true);};
+  document.getElementById('shuffle').onclick=()=>{pts=named(rndGain(Math.max(4,pts.length)));render(true);};
   document.getElementById('clear').onclick=()=>{pts=[];render(false);};
   svg.addEventListener('click',e=>{if(pts.length>=12)return;const r=svg.getBoundingClientRect();
-    const p={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};if(dist(p,DEPOT)<24)return;pts.push(p);render(false);});
-  pts=rndGain(4);render(false);
+    const p={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};if(dist(p,DEPOT)<24)return;pts.push(p);named(pts);render(false);});
+  pts=named(rndGain(4));render(false);
 
   /* steps */
   const stage=document.getElementById('stage');
