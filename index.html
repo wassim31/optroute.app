@@ -202,7 +202,7 @@
         <div class="bar good"><span>OptRoute</span><i><b id="fGoodBar"></b></i><em id="fGood">—</em></div>
         <div class="delta" id="fDelta">—</div></div>
       <div class="stat save"><div class="lbl"><svg class="i"><use href="#gain"/></svg>Économie sur un mois (26 jours)</div><div class="val" id="sMonth">—</div><div class="hint" style="margin:2px 0 0" id="sMonthSub"></div></div>
-      <p class="hint" style="margin:0">Démo simplifiée (à vol d'oiseau). Base : 4 000 DA de carburant par jour avec la tournée à la main.</p>
+      <p class="hint" style="margin:0">Démo simplifiée (à vol d'oiseau). Base : gasoil à 30 DA/L, soit 4 000 DA (≈ 133 L) par jour avec la tournée à la main.</p>
     </div>
   </div>
 </div></section>
@@ -257,7 +257,7 @@
     <div class="op">=</div>
     <div class="rb gain"><div class="hd"><svg class="i"><use href="#gain"/></svg>Gain</div><div class="n" id="rGain">—</div><small>par mois</small></div>
   </div>
-  <p class="foot">Estimation : un camion dépense en moyenne 4 000 DA de carburant par jour, sur 26 jours de travail par mois.</p>
+  <p class="foot">Estimation : un camion dépense en moyenne 4 000 DA de gasoil par jour (30 DA/L ≈ 133 L), sur 26 jours de travail par mois.</p>
 </div></section>
 
 <!-- CTA -->
@@ -346,11 +346,11 @@
       q('Bad').textContent=n?fmt(vb):'—';q('Good').textContent=n?fmt(vg):'—';
       q('BadBar').style.width=n&&max?(vb/max*100)+'%':'0';q('GoodBar').style.width=n&&max?(vg/max*100)+'%':'0';
       q('Delta').textContent=n?(vb-vg>1e-6?'−'+unit(vb-vg)+'  ('+s+' %)':'Déjà optimal'):'—';};
-    const kmB=dB*KM,kmG=dG*KM,mB=kmB/KMH*60,mG=kmG/KMH*60,lB=kmB*0.12,lG=kmG*0.12;
+    const kmB=dB*KM,kmG=dG*KM,mB=kmB/KMH*60,mG=kmG/KMH*60,lB=4000/30,lG=dB>0?lB*dG/dB:0;
     set('km',kmB,kmG,v=>Math.round(v)+' km',v=>Math.round(v)+' km',kmB);
     set('t',mB,mG,v=>fmtMin(v),v=>fmtMin(v),mB);
-    set('f',lB,lG,v=>v.toFixed(1).replace('.',',')+' L',v=>v.toFixed(1).replace('.',',')+' L  ≈ '+Math.round(v/lB*4000)+' DA',lB);
-    const dm=(lB-lG)/lB*4000*26;
+    set('f',lB,lG,v=>Math.round(v)+' L',v=>Math.round(v)+' L  ≈ '+Math.round(v*30)+' DA',lB);
+    const dm=(lB-lG)*30*26;
     document.getElementById('sMonth').textContent=n?'≈ '+Math.round(dm).toLocaleString('fr-FR')+' DA':'—';
     document.getElementById('sMonthSub').textContent=n?'et '+Math.round((mB-mG)*26/60)+' h de conduite en moins, par véhicule':'';
   }
