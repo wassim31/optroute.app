@@ -248,12 +248,12 @@
 <section class="alt" id="prix"><div class="wrap reveal">
   <h2>Combien ça rapporte ?</h2>
   <p class="sub">Combien de véhicules ?</p>
-  <input type="range" id="nVeh" min="1" max="50" value="5" aria-label="Nombre de véhicules" />
+  <input type="range" id="nVeh" min="1" max="10" value="5" aria-label="Nombre de véhicules" />
   <div class="vlabel"><span id="vVal">5</span> véhicules</div>
   <div class="roi">
     <div class="rb save"><div class="hd"><svg class="i"><use href="#fuel"/></svg>Carburant utilisé</div><div class="n" id="rSave">—</div><small>par mois · 4 000 DA × 26 jours</small></div>
     <div class="op">−</div>
-    <div class="rb price"><div class="hd"><svg class="i"><use href="#tag"/></svg>Frais OptRoute</div><div class="n" id="rPrice">—</div><small>par mois · 40 000 DA par véhicule</small></div>
+    <div class="rb price"><div class="hd"><svg class="i"><use href="#tag"/></svg>Frais OptRoute</div><div class="n" id="rPrice">—</div><small>par mois · <span id="rPack">pack 5 véhicules</span></small></div>
     <div class="op">=</div>
     <div class="rb gain"><div class="hd"><svg class="i"><use href="#gain"/></svg>Gain</div><div class="n" id="rGain">—</div><small>par mois</small></div>
   </div>
@@ -389,10 +389,10 @@
 
   /* roi slider */
   const vs=document.getElementById('nVeh');
-  function roi(){const n=+vs.value,f=x=>x.toLocaleString('fr-FR')+' DA',fuel=4000*26*n,fee=40000*n;
+  function roi(){const n=+vs.value,f=x=>x.toLocaleString('fr-FR')+' DA',fuel=4000*26*n,fee=n<=5?40000:70000;
     document.getElementById('vVal').textContent=n;
     document.getElementById('rSave').textContent=f(fuel);
-    document.getElementById('rPrice').textContent=f(fee);
+    document.getElementById('rPrice').textContent=f(fee);document.getElementById('rPack').textContent=n<=5?'pack jusqu\'à 5 véhicules':'pack jusqu\'à 10 véhicules';
     document.getElementById('rGain').textContent=f(fuel-fee);}
   vs.oninput=roi;roi();
 
