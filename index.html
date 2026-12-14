@@ -253,7 +253,7 @@
   <div class="roi">
     <div class="rb save"><div class="hd"><svg class="i"><use href="#fuel"/></svg>Carburant utilisé</div><div class="n" id="rSave">—</div><small>par mois · 4 000 DA × 26 jours</small></div>
     <div class="op">−</div>
-    <div class="rb price"><div class="hd"><svg class="i"><use href="#tag"/></svg>Frais OptRoute</div><div class="n" id="rPrice">—</div><small>par mois · <span id="rPack">pack 5 véhicules</span></small></div>
+    <div class="rb price"><div class="hd"><svg class="i"><use href="#tag"/></svg>Frais OptRoute</div><div class="n" id="rPrice">—</div><small>par mois · <span id="rPack">abonnement pour tous vos véhicules (jusqu'à 5)</span></small></div>
     <div class="op">=</div>
     <div class="rb gain"><div class="hd"><svg class="i"><use href="#gain"/></svg>Gain</div><div class="n" id="rGain">—</div><small>par mois</small></div>
   </div>
@@ -393,7 +393,7 @@
   function roi(){const n=+vs.value,f=x=>x.toLocaleString('fr-FR')+' DA',fuel=4000*26*n,fee=n<=5?40000:70000;
     document.getElementById('vVal').textContent=n;
     document.getElementById('rSave').textContent=f(fuel);
-    document.getElementById('rPrice').textContent=f(fee);document.getElementById('rPack').textContent=n<=5?'pack jusqu\'à 5 véhicules':'pack jusqu\'à 10 véhicules';
+    document.getElementById('rPrice').textContent=f(fee);document.getElementById('rPack').textContent='abonnement pour tous vos véhicules (jusqu\'à '+(n<=5?5:10)+')';
     document.getElementById('rGain').textContent=f(fuel-fee);}
   vs.oninput=roi;roi();
 
