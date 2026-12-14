@@ -223,9 +223,9 @@
 <section class="dark"><div class="wrap reveal">
   <h2>Pourquoi pas à la main ?</h2>
   <p class="sub">Faites glisser : combien de clients avez-vous ?</p>
-  <input type="range" id="nClients" min="3" max="20" value="6" aria-label="Nombre de clients" />
-  <div class="vlabel"><span id="nVal">6</span> clients</div>
-  <div class="bignum" id="orders">720</div>
+  <input type="range" id="nClients" min="3" max="20" value="4" aria-label="Nombre de clients" />
+  <div class="vlabel"><span id="nVal">4</span> clients</div>
+  <div class="bignum" id="orders">24</div>
   <p class="sub">ordres possibles</p>
   <div class="meter" id="meter"><b></b><b></b><b></b><b></b></div>
   <p class="sub" id="faceTxt" style="margin-top:10px"></p>
@@ -356,11 +356,12 @@
   }
   function setMode(m){mode=m;tabBad.className=m==='bad'?'on bad':'';tabGood.className=m==='good'?'on good':'';render(true);}
   tabBad.onclick=()=>setMode('bad');tabGood.onclick=()=>setMode('good');
-  document.getElementById('shuffle').onclick=()=>{pts=rnd(8);render(true);};
+  function rndGain(n){let best=rnd(n),bg=-1;for(let k=0;k<300;k++){const p=k?rnd(n):best,bo=p.map((_,i)=>i),g=1-tour(optimize(p),p)/tour(bo,p);if(g>bg){bg=g;best=p;}if(g>=0.2)break;}return best;}
+  document.getElementById('shuffle').onclick=()=>{pts=rndGain(Math.max(4,pts.length));render(true);};
   document.getElementById('clear').onclick=()=>{pts=[];render(false);};
   svg.addEventListener('click',e=>{if(pts.length>=12)return;const r=svg.getBoundingClientRect();
     const p={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};if(dist(p,DEPOT)<24)return;pts.push(p);render(false);});
-  pts=rnd(8);render(false);
+  pts=rndGain(4);render(false);
 
   /* steps */
   const stage=document.getElementById('stage');
@@ -382,7 +383,7 @@
     const n=+sl.value;let f=1;for(let i=2;i<=n;i++)f*=i;
     document.getElementById('nVal').textContent=n;
     document.getElementById('orders').textContent=fmt(f);
-    const [lv,t]=n<=4?[1,'Facile à la main.']:n<=5?[2,'Déjà long à comparer à la main.']:n<=8?[3,'Trop de combinaisons pour les comparer à la main : OptRoute le fait pour vous.']:[4,'Impossible à la main. Quelques secondes pour OptRoute.'];
+    const [lv,t]=n<=3?[1,'Facile à la main.']:n<=5?[2,'Dès 4 clients, l\'ordre fait déjà gagner du carburant.']:n<=8?[3,'Trop de combinaisons pour les comparer à la main : OptRoute le fait pour vous.']:[4,'Impossible à la main. Quelques secondes pour OptRoute.'];
     document.querySelectorAll('#meter b').forEach((b,k)=>b.classList.toggle('on',k<lv));document.getElementById('faceTxt').textContent=t;
   }
   sl.oninput=why;why();
