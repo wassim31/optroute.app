@@ -75,6 +75,8 @@
   .stat.save .val { font-size:46px; }
   .stop text.nm, .nm { font:700 11px 'Segoe UI',sans-serif; fill:var(--navy); dominant-baseline:central; paint-order:stroke; stroke:#f1ece2; stroke-width:3px; pointer-events:none; }
   .nm.off { fill:#8b94aa; font-weight:600; font-size:10px; }
+  .stat.pay .paybar { height:14px; background:#efe9dd; border-radius:7px; overflow:hidden; margin:8px 0; } .stat.pay .paybar b { display:block; height:100%; width:0; background:var(--gold); border-radius:7px; transition:width .9s cubic-bezier(.2,.8,.2,1); }
+  .payTxt { font-weight:700; font-size:15px; } .stat.pay.ok { background:var(--green-bg); border-color:#b6e6d2; } .stat.pay.ok .paybar b { background:var(--green); } .stat.pay.ok .payTxt { color:var(--green); }
   .route-list { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:12px; font-size:13px; color:var(--muted); }
   .route-list b { color:var(--ink); margin-right:2px; }
   .route-list span { background:#f6f2ea; border-radius:99px; padding:3px 10px; font-weight:600; color:var(--ink); }
@@ -210,7 +212,9 @@
         <div class="bar good"><span>OptRoute</span><i><b id="fGoodBar"></b></i><em id="fGood">—</em></div>
         <div class="delta" id="fDelta">—</div></div>
       <div class="stat save"><div class="lbl"><svg class="i"><use href="#gain"/></svg>Économie sur un mois (26 jours)</div><div class="val" id="sMonth">—</div><div class="hint" style="margin:2px 0 0" id="sMonthSub"></div></div>
-      <p class="hint" style="margin:0">Démo simplifiée : positions approximatives des communes d'Oran, distance estimée à vol d'oiseau × 1,3. Base : gasoil à 30 DA/L, soit 4 000 DA (≈ 133 L) par jour avec la tournée à la main.</p>
+      <div class="stat pay"><div class="lbl"><svg class="i"><use href="#tag"/></svg>Abonnement OptRoute : 40 000 DA / mois</div>
+        <div class="paybar"><b id="payBar"></b></div><div class="payTxt" id="payTxt">—</div></div>
+      <p class="hint" style="margin:0">Démo simplifiée : positions approximatives des communes d'Oran, distance estimée à vol d'oiseau × 1,3. Base : gasoil à 30 DA/L ; une tournée de 8 clients à la main coûte 4 000 DA (≈ 133 L) par jour, proportionnel au nombre de clients.</p>
     </div>
   </div>
 </div></section>
@@ -363,23 +367,26 @@ const COMMUNES=[['Es Senia',-0.632,35.645],['Hassi Ammar',-0.585,35.655],['Hassi
       q('Bad').textContent=n?fmt(vb):'—';q('Good').textContent=n?fmt(vg):'—';
       q('BadBar').style.width=n&&max?(vb/max*100)+'%':'0';q('GoodBar').style.width=n&&max?(vg/max*100)+'%':'0';
       q('Delta').textContent=n?(vb-vg>1e-6?'−'+unit(vb-vg)+'  ('+s+' %)':'Déjà optimal'):'—';};
-    const kmB=dB*KM,kmG=dG*KM,mB=kmB/KMH*60,mG=kmG/KMH*60,lB=4000/30,lG=dB>0?lB*dG/dB:0;
+    const kmB=dB*KM,kmG=dG*KM,mB=kmB/KMH*60,mG=kmG/KMH*60,lB=4000/30*n/8,lG=dB>0?lB*dG/dB:0;
     set('km',kmB,kmG,v=>Math.round(v)+' km',v=>Math.round(v)+' km',kmB);
     set('t',mB,mG,v=>fmtMin(v),v=>fmtMin(v),mB);
     set('f',lB,lG,v=>Math.round(v)+' L',v=>Math.round(v)+' L  ≈ '+Math.round(v*30)+' DA',lB);
     const dm=(lB-lG)*30*26;
     document.getElementById('sMonth').textContent=n?'≈ '+Math.round(dm).toLocaleString('fr-FR')+' DA':'—';
+    const PAY=40000,pr=n?dm/PAY:0,pb=document.getElementById('payBar'),pt=document.getElementById('payTxt'),box=pt.parentNode;
+    pb.style.width=Math.min(100,pr*100)+'%';box.classList.toggle('ok',pr>=1);
+    pt.textContent=!n?'—':pr>=1?'Abonnement remboursé · gain net +'+Math.round(dm-PAY).toLocaleString('fr-FR')+' DA / mois':'Économie : '+Math.round(pr*100)+' % de l\'abonnement. Dès 8 clients par jour, il est remboursé.';
     document.getElementById('sMonthSub').textContent=n?'et '+Math.round((mB-mG)*26/60)+' h de conduite en moins, par véhicule':'';
   }
   function setMode(m){mode=m;tabBad.className=m==='bad'?'on bad':'';tabGood.className=m==='good'?'on good':'';render(true);}
   tabBad.onclick=()=>setMode('bad');tabGood.onclick=()=>setMode('good');
-  function rndGain(n){let best=rnd(n),bg=-1;for(let k=0;k<1500;k++){const p=k?rnd(n):best,bo=p.map((_,i)=>i),g=1-tour(optimize(p),p)/tour(bo,p);if(g>bg){bg=g;best=p;}if(g>=0.4)break;}return best;}
+  function rndGain(n){let best=rnd(n),bg=-1;for(let k=0;k<1500;k++){const p=k?rnd(n):best,bo=p.map((_,i)=>i),g=1-tour(optimize(p),p)/tour(bo,p);if(g>bg){bg=g;best=p;}if(g>=(n>=8?0.5:0.4))break;}return best;}
   document.getElementById('shuffle').onclick=()=>{pts=named(rndGain(Math.max(4,pts.length)));render(true);};
   document.getElementById('clear').onclick=()=>{pts=[];render(false);};
   svg.addEventListener('click',e=>{const r=svg.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
     let b=null,bd=26;COMMUNES.forEach(c=>{const d=dist(p,c);if(d<bd){bd=d;b=c;}});if(!b)return;
     const k=pts.indexOf(b);if(k>=0)pts.splice(k,1);else if(pts.length<12)pts.push(b);render(false);});
-  pts=named(rndGain(4));render(false);
+  pts=named(rndGain(8));render(false);
 
   /* steps */
   const stage=document.getElementById('stage');
