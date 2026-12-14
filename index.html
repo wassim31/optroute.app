@@ -69,6 +69,10 @@
   .bar i { display:block; height:12px; background:#efe9dd; border-radius:6px; overflow:hidden; } .bar b { display:block; height:100%; width:0; border-radius:6px; transition:width .9s cubic-bezier(.2,.8,.2,1); }
   .bar.bad b { background:var(--red); } .bar.good b { background:var(--green); } .bar.bad em { color:var(--red); } .bar.good em { color:var(--green); }
   .delta { margin-top:8px; font-weight:800; font-size:18px; color:var(--green); background:var(--green-bg); border-radius:10px; padding:6px 12px; text-align:center; }
+  .cmp-card.fuel { border:2px solid var(--green); box-shadow:0 10px 28px rgba(20,163,111,.18); padding:18px 20px; }
+  .cmp-card.fuel .lbl { font-size:16px; color:var(--green); } .cmp-card.fuel .lbl .i { color:var(--green); width:1.3em; height:1.3em; }
+  .cmp-card.fuel .bar i { height:16px; } .cmp-card.fuel .delta { font-size:26px; padding:12px; margin-top:12px; background:var(--green); color:#fff; }
+  .stat.save .val { font-size:46px; }
   .stat .val { font-size:34px; font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; }
   .stat.save { background:var(--green-bg); border-color:#b6e6d2; } .stat.save .val { color:var(--green); }
   .hint { font-size:14px; color:var(--muted); margin-top:10px; }
@@ -193,7 +197,7 @@
         <div class="bar bad"><span>À la main</span><i><b id="tBadBar"></b></i><em id="tBad">—</em></div>
         <div class="bar good"><span>OptRoute</span><i><b id="tGoodBar"></b></i><em id="tGood">—</em></div>
         <div class="delta" id="tDelta">—</div></div>
-      <div class="cmp-card"><div class="lbl"><svg class="i"><use href="#fuel"/></svg>Carburant</div>
+      <div class="cmp-card fuel"><div class="lbl"><svg class="i"><use href="#fuel"/></svg>Carburant</div>
         <div class="bar bad"><span>À la main</span><i><b id="fBadBar"></b></i><em id="fBad">—</em></div>
         <div class="bar good"><span>OptRoute</span><i><b id="fGoodBar"></b></i><em id="fGood">—</em></div>
         <div class="delta" id="fDelta">—</div></div>
