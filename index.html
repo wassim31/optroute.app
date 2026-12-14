@@ -219,9 +219,9 @@
 <section class="dark"><div class="wrap reveal">
   <h2>Pourquoi pas à la main ?</h2>
   <p class="sub">Faites glisser : combien de clients avez-vous ?</p>
-  <input type="range" id="nClients" min="3" max="20" value="10" aria-label="Nombre de clients" />
-  <div class="vlabel"><span id="nVal">10</span> clients</div>
-  <div class="bignum" id="orders">3 628 800</div>
+  <input type="range" id="nClients" min="3" max="20" value="6" aria-label="Nombre de clients" />
+  <div class="vlabel"><span id="nVal">6</span> clients</div>
+  <div class="bignum" id="orders">720</div>
   <p class="sub">ordres possibles</p>
   <div class="meter" id="meter"><b></b><b></b><b></b><b></b></div>
   <p class="sub" id="faceTxt" style="margin-top:10px"></p>
@@ -378,7 +378,7 @@
     const n=+sl.value;let f=1;for(let i=2;i<=n;i++)f*=i;
     document.getElementById('nVal').textContent=n;
     document.getElementById('orders').textContent=fmt(f);
-    const [lv,t]=n<=5?[1,'Facile à la main.']:n<=8?[2,'Faisable, mais long.']:n<=12?[3,'Des mois de calcul à la main.']:[4,'Impossible à la main. Quelques secondes pour OptRoute.'];
+    const [lv,t]=n<=4?[1,'Facile à la main.']:n<=5?[2,'Déjà long à comparer à la main.']:n<=8?[3,'Trop de combinaisons pour les comparer à la main : OptRoute le fait pour vous.']:[4,'Impossible à la main. Quelques secondes pour OptRoute.'];
     document.querySelectorAll('#meter b').forEach((b,k)=>b.classList.toggle('on',k<lv));document.getElementById('faceTxt').textContent=t;
   }
   sl.oninput=why;why();
