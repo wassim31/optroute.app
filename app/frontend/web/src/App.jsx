@@ -7,21 +7,30 @@ import RoutePanel from "./components/RoutePanel.jsx";
 import { getConfig, optimize } from "./lib/api.js";
 import { timeToSeconds } from "./lib/time.js";
 
+// Default values: depot in Es Senia and 4 stops around Oran (approximate coordinates).
+const DEFAULT_DEPOT = { address: "Es Senia, Algeria", lat: 35.645, lon: -0.632 };
+const DEFAULT_STOPS = [
+  { id: "S1", address: "Hassi Ameur, Oran, Algeria", lat: 35.655, lon: -0.53, demand: "30", timeWindowStart: "09:00", timeWindowEnd: "15:00" },
+  { id: "S2", address: "Hassi Bounif, Oran, Algeria", lat: 35.612, lon: -0.553, demand: "30", timeWindowStart: "09:00", timeWindowEnd: "15:00" },
+  { id: "S3", address: "Belgaid, Oran, Algeria", lat: 35.705, lon: -0.564, demand: "30", timeWindowStart: "09:00", timeWindowEnd: "15:00" },
+  { id: "S4", address: "Aïn El Turck, Oran, Algeria", lat: 35.745, lon: -0.766, demand: "30", timeWindowStart: "09:00", timeWindowEnd: "15:00" },
+];
+
 const FULL_DAY_WINDOW = [0, 24 * 3600];
 
 export default function App() {
   const [config, setConfig] = useState(null);
-  const [depot, setDepot] = useState(null);
-  const [stops, setStops] = useState([]);
-  const [vehicleCapacity, setVehicleCapacity] = useState(20);
-  const [maxVehicles, setMaxVehicles] = useState(1);
+  const [depot, setDepot] = useState(DEFAULT_DEPOT);
+  const [stops, setStops] = useState(DEFAULT_STOPS);
+  const [vehicleCapacity, setVehicleCapacity] = useState(70);
+  const [maxVehicles, setMaxVehicles] = useState(3);
   const [shiftStart, setShiftStart] = useState("08:00");
   const [shiftEnd, setShiftEnd] = useState("16:00");
   const [showSettings, setShowSettings] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [nextStopNum, setNextStopNum] = useState(1);
+  const [nextStopNum, setNextStopNum] = useState(5);
   const [activeTab, setActiveTab] = useState("plan");
   const [installPrompt, setInstallPrompt] = useState(null);
 
