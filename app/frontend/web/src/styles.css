@@ -644,3 +644,10 @@ input[type="time"]:focus {
 .fleet-count { font-size: 28px; font-weight: 800; color: #0f9d6b; line-height: 1; }
 .fleet-text { font-size: 14px; font-weight: 600; color: #14532d; }
 .route-legend-vehicle { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #5b5ff5; margin: 8px 0 2px; }
+
+/* Make the result clearly visible after optimizing */
+.results { scroll-margin-top: 8px; animation: results-in .5s ease; }
+.results-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #0f9d6b; color: #fff; font-weight: 700; }
+.results-map-btn { display: none; border: none; border-radius: 10px; padding: 7px 12px; background: #fff; color: #0f9d6b; font-weight: 700; cursor: pointer; }
+@media (max-width: 768px) { .results-map-btn { display: inline-block; } }
+@keyframes results-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
