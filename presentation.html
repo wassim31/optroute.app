@@ -69,6 +69,13 @@
   .seg { display:flex; background:rgba(255,255,255,.08); border-radius:50px; padding:4px; margin-top:clamp(8px,1.6vh,14px); }
   .seg button { border:0; background:transparent; color:var(--muted); font:700 clamp(13px,1.6vw,16px) 'Segoe UI',sans-serif; padding:10px clamp(12px,2vw,20px); border-radius:50px; cursor:pointer; } .seg button.on { background:var(--green); color:#06281f; }
   .huge.neg, .huge.neg span { color:var(--red); }
+  .dg { width:min(520px,92vw); height:auto; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); border-radius:20px; margin-top:12px; }
+  .dgcount { font-size:clamp(36px,7vw,64px); font-weight:800; line-height:1.05; margin-top:12px; }
+  .dgcount.bad { color:var(--red); } .dgcount.good { color:var(--green); }
+  .bens { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:clamp(12px,2vw,22px); width:min(900px,100%); }
+  .ben { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:20px; padding:clamp(18px,3vh,28px) 18px; }
+  .ben .ic { width:54px; height:54px; margin:0 auto 12px; display:grid; place-items:center; border-radius:16px; background:rgba(78,204,163,.15); color:var(--green); } .ben .ic .i { width:28px; height:28px; }
+  .ben b { display:block; font-size:clamp(18px,2.2vw,22px); margin-bottom:6px; } .ben span { color:var(--muted); font-size:clamp(14px,1.7vw,16px); line-height:1.4; display:block; }
   .rise { opacity:0; } .slide.active .rise { animation:rise .6s ease both; }
   .slide.active .rise:nth-child(2) { animation-delay:.15s; } .slide.active .rise:nth-child(3) { animation-delay:.3s; } .slide.active .rise:nth-child(4) { animation-delay:.45s; }
   @keyframes rise { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
@@ -96,6 +103,8 @@
 <symbol id="fuel" viewBox="0 0 24 24"><path d="M4 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M3 21h12M14 9h3a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h4"/></symbol>
 <symbol id="edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
 <symbol id="cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
 <symbol id="truck" viewBox="0 0 24 24"><path d="M1 6h13v10H1zM14 9h5l4 4v3h-9z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
 </defs></svg>
 
@@ -132,40 +141,36 @@
     </div>
   </div>
 
-  <!-- 4 · VÉHICULES -->
+  <!-- 4 · LE PRINCIPE : regrouper -->
   <div class="slide">
-    <div class="tagline">Notre force n°1</div>
-    <h2>Le bon nombre de <span class="green">camions</span></h2>
-    <div class="vl"><span id="nD">40</span> livraisons par jour</div>
-    <input type="range" id="del" min="10" max="60" step="2" value="40" aria-label="Livraisons par jour" />
-    <div class="fleet">
-      <div class="fcol bad"><div class="ft">À la main</div><div class="trucks" id="tB"></div><div class="fn" id="cB">—</div></div>
-      <div class="fcol good"><div class="ft">Avec OptRoute</div><div class="trucks" id="tG"></div><div class="fn" id="cG">—</div></div>
-    </div>
-    <div class="badge" id="vS">—</div>
-    <p class="small">Chaque camion en moins, c'est aussi un chauffeur et un entretien en moins. Un camion moyen qui roule 200 km par jour consomme environ 1 550 DA de carburant. Hypothèse : 10 livraisons par camion ; à la main, les camions partent remplis à 70 %.</p>
+    <div class="tagline">Le principe</div>
+    <h2>Le bon client dans le <span class="green">bon camion</span></h2>
+    <div class="seg" id="dgSeg"><button data-m="bad" class="on">À la main</button><button data-m="good">Avec OptRoute</button></div>
+    <svg id="dg" class="dg" viewBox="0 0 400 260" aria-label="Schéma des tournées"></svg>
+    <div class="dgcount" id="dgCount">—</div>
+    <p class="sub" id="dgCap" style="margin-top:8px">—</p>
   </div>
 
-  <!-- 5 -->
+  <!-- 5 · L'ORDRE + CONTRAINTES -->
   <div class="slide">
-    <h2>Et chaque camion roule <span class="green">moins</span></h2>
-    <div class="stats">
-      <div class="stat rise"><b>−46 %</b><span>de kilomètres</span></div>
-      <div class="stat rise"><b>−2 h</b><span>de conduite</span></div>
-      <div class="stat rise"><b>−1 085 DA</b><span>de carburant par jour</span></div>
+    <h2>Puis le meilleur ordre,<br>en respectant <span class="green">vos contraintes</span></h2>
+    <div class="lines steps">
+      <div class="line rise"><div class="ic"><svg class="i"><use href="#route"/></svg></div><div>Le chemin le plus court<small>sur les vraies routes, sans allers-retours</small></div></div>
+      <div class="line rise"><div class="ic"><svg class="i"><use href="#clock"/></svg></div><div>Les horaires de livraison<small>chaque client est servi dans son créneau</small></div></div>
+      <div class="line rise"><div class="ic"><svg class="i"><use href="#box"/></svg></div><div>La capacité de chaque camion<small>jamais trop chargé, jamais à moitié vide</small></div></div>
+      <div class="line rise"><div class="ic"><svg class="i"><use href="#users"/></svg></div><div>Les horaires des chauffeurs</div></div>
     </div>
-    <p class="small">Exemple réel : 8 clients à Oran, sur les vraies routes. Carburant d'un camion moyen : 25 L/100 km, soit environ 7,75 DA par km.</p>
   </div>
 
-  <!-- 6 -->
+  <!-- 6 · CE QUE ÇA CHANGE -->
   <div class="slide">
-    <h2>Ce que vous <span class="green">gagnez</span></h2>
-    <div class="vl"><span id="nV">5</span> camions aujourd'hui</div>
-    <input type="range" id="veh" min="1" max="10" value="5" aria-label="Nombre de camions" />
-    <div class="seg" id="seg"><button data-t="s">Petit camion</button><button data-t="m" class="on">Camion moyen</button><button data-t="g">Gros camion</button></div>
-    <div class="huge" id="hugeBox"><span id="net">—</span> <small>par mois</small></div>
-    <div class="calc" id="calc">—</div>
-    <p class="small" id="gnote">—</p>
+    <h2>Ce que ça change <span class="green">pour vous</span></h2>
+    <div class="bens">
+      <div class="ben rise"><div class="ic"><svg class="i"><use href="#truck"/></svg></div><b>Moins de camions</b><span>donc moins de chauffeurs et d'entretien</span></div>
+      <div class="ben rise"><div class="ic"><svg class="i"><use href="#route"/></svg></div><b>Moins de kilomètres</b><span>et moins d'heures sur la route</span></div>
+      <div class="ben rise"><div class="ic"><svg class="i"><use href="#fuel"/></svg></div><b>Moins de carburant</b><span>des dinars économisés chaque jour</span></div>
+      <div class="ben rise"><div class="ic"><svg class="i"><use href="#clock"/></svg></div><b>Des clients servis à l'heure</b><span>et plus de temps pour livrer</span></div>
+    </div>
   </div>
 
   <!-- 7 -->
@@ -196,6 +201,7 @@
     const s=slides[cur];s.classList.add('active');s.scrollTop=0;dotsEl.children[cur].classList.add('on');
     s.querySelectorAll('.rise,.anim,.intro .mark,.mpath,.mdot,.mdot2').forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation='';});
     prev.disabled=cur===0;next.textContent=cur===total-1?'Recommencer ↺':'Suivant →';document.getElementById('count').textContent=(cur+1)+' / '+total;progress.style.width=((cur+1)/total*100)+'%';
+    if(cur===3)window.__dgStart();else window.__dgStop&&window.__dgStop();
     if(!used){used=true;next.classList.remove('cue');}
   }
   prev.onclick=()=>go(cur-1);next.onclick=()=>go(cur===total-1?0:cur+1);
@@ -206,36 +212,30 @@
   document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=ty=null;if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy))return;dx<0?go(cur+1):go(cur-1);},{passive:true});
   progress.style.width=(100/total)+'%';
 
-  /* véhicules */
-  const fmt=x=>Math.round(x).toLocaleString('fr-FR')+' DA',icons=n=>'<svg class="i"><use href="#truck"/></svg>'.repeat(n);
-  const dl=document.getElementById('del');
-  function trucks(){
-    const n=+dl.value,bad=Math.ceil(n/7),good=Math.ceil(n/10),d=bad-good;
-    document.getElementById('nD').textContent=n;
-    document.getElementById('tB').innerHTML=icons(bad);document.getElementById('tG').innerHTML=icons(good);
-    document.getElementById('cB').textContent=bad;document.getElementById('cG').textContent=good;
-    document.getElementById('vS').textContent=d>0?d+' camion'+(d>1?'s':'')+' en moins':'Déjà optimal à ce volume';
+  /* schéma : regrouper les clients par camion */
+  const NS='http://www.w3.org/2000/svg',dg=document.getElementById('dg'),dgCount=document.getElementById('dgCount'),dgCap=document.getElementById('dgCap');
+  const D0=[200,130],W={1:[60,60],2:[90,130],3:[70,200],4:[130,90]},E={1:[330,60],2:[310,140],3:[340,210],4:[270,95]};
+  const MODES={
+    bad:{n:'3 camions',cap:'Les camions se croisent et font des allers-retours.',routes:[{c:'#ff7b7b',p:[D0,W[1],E[4],W[3],D0]},{c:'#ffa06b',p:[D0,E[1],W[2],E[3],D0]},{c:'#ff8fb1',p:[D0,W[4],E[2],D0]}]},
+    good:{n:'2 camions',cap:'Chaque camion garde sa zone : moins de routes, moins de camions.',routes:[{c:'#4ecca3',p:[D0,W[4],W[1],W[2],W[3],D0]},{c:'#8b93ff',p:[D0,E[4],E[1],E[2],E[3],D0]}]}
+  };
+  let dgMode='bad',dgTimer=null,dgManual=false;
+  function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+  function drawDg(m){
+    dgMode=m;const M=MODES[m];dg.innerHTML='';
+    M.routes.forEach((r,i)=>{const pl=el('polyline',{points:r.p.map(q=>q.join(',')).join(' '),fill:'none',stroke:r.c,'stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'},dg);
+      const L=pl.getTotalLength();pl.style.strokeDasharray=L;pl.style.strokeDashoffset=L;pl.getBoundingClientRect();
+      pl.style.transition='stroke-dashoffset 1s ease '+(i*.25)+'s';pl.style.strokeDashoffset=0;});
+    [...Object.values(W),...Object.values(E)].forEach(q=>{el('circle',{cx:q[0],cy:q[1],r:9,fill:'#0f1424',stroke:'#fff','stroke-width':2.5},dg);});
+    const g=el('g',{},dg);el('rect',{x:D0[0]-15,y:D0[1]-15,width:30,height:30,rx:8,fill:'#ffd166',stroke:'#fff','stroke-width':2.5},g);
+    const t=el('text',{x:D0[0],y:D0[1]+1,'text-anchor':'middle','dominant-baseline':'central','font-weight':800,'font-size':14,fill:'#0f1424'},g);t.textContent='D';
+    dgCount.textContent=M.n;dgCount.className='dgcount '+m;dgCap.textContent=M.cap;
+    document.querySelectorAll('#dgSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
   }
-  dl.oninput=trucks;trucks();
-
-  /* gain : camions évités + carburant en moins sur les camions restants */
-  const TRUCK_DAY={s:930,m:1550,g:2170},CAPN={s:'petit camion',m:'camion moyen',g:'gros camion'},FUEL_CUT=0.4,KEEP=0.7;   // DA/jour (200 km), −40 % de carburant, 30 % de camions en moins
-  let tt='m';const v=document.getElementById('veh');
-  const calc=(n,t)=>{const o=Math.max(1,Math.round(n*KEEP)),c=TRUCK_DAY[t],day=(n-o)*c+o*c*FUEL_CUT,fee=n<=5?40000:70000;return{o,saving:day*26,fee,net:day*26-fee};};
-  function gain(){
-    const n=+v.value,r=calc(n,tt);
-    document.getElementById('nV').textContent=n;
-    const net=document.getElementById('net'),box=document.getElementById('hugeBox');
-    let k=0;for(let i=1;i<=10;i++){if(calc(i,tt).net>=0){k=i;break;}}
-    box.classList.remove('neg');box.querySelector('small').style.display=r.net>=0?'':'none';
-    net.textContent=r.net>=0?'+'+fmt(r.net):'Dès '+k+' camions';
-    document.getElementById('calc').innerHTML='Économie '+'<b>'+fmt(r.saving)+'</b> − abonnement <b>'+fmt(r.fee)+'</b>';
-    document.getElementById('gnote').textContent=(r.net<0?'OptRoute devient rentable à partir de '+k+' camions de ce type. ':'')+
-      'Économie = '+((n-r.o)>0?(n-r.o)+' camion'+((n-r.o)>1?'s':'')+' en moins ('+CAPN[tt]+', 200 km par jour) + ':'')+Math.round(FUEL_CUT*100)+' % de carburant en moins sur '+((n-r.o)>0?'les '+r.o+' autres':'votre camion')+'. Sans compter chauffeurs, entretien et heures gagnées. Estimation.';
-  }
-  v.oninput=gain;
-  document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{tt=b.dataset.t;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));gain();});
-  gain();
+  document.querySelectorAll('#dgSeg button').forEach(b=>b.onclick=()=>{dgManual=true;clearInterval(dgTimer);drawDg(b.dataset.m);});
+  window.__dgStart=()=>{dgManual=false;clearInterval(dgTimer);drawDg('bad');dgTimer=setInterval(()=>{if(!dgManual)drawDg(dgMode==='bad'?'good':'bad');},3800);};
+  window.__dgStop=()=>clearInterval(dgTimer);
+  drawDg('bad');
 })();
 </script>
 </body>
