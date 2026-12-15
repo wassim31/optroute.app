@@ -76,8 +76,6 @@
   .stat.save .val { font-size:46px; }
   .stop text.nm, .nm { font:700 11px 'Segoe UI',sans-serif; fill:var(--navy); dominant-baseline:central; paint-order:stroke; stroke:#f1ece2; stroke-width:3px; pointer-events:none; }
   .nm.off { fill:#8b94aa; font-weight:600; font-size:10px; }
-  .stat.pay .paybar { height:14px; background:#efe9dd; border-radius:7px; overflow:hidden; margin:8px 0; } .stat.pay .paybar b { display:block; height:100%; width:0; background:var(--gold); border-radius:7px; transition:width .9s cubic-bezier(.2,.8,.2,1); }
-  .payTxt { font-weight:700; font-size:15px; } .stat.pay.ok { background:var(--green-bg); border-color:#b6e6d2; } .stat.pay.ok .paybar b { background:var(--green); } .stat.pay.ok .payTxt { color:var(--green); }
   .chart { max-width:760px; margin:30px auto 0; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px 20px 18px; box-shadow:0 20px 50px rgba(20,33,61,.08); }
   .plot { position:relative; height:240px; display:flex; align-items:flex-end; gap:8px; border-bottom:2px solid var(--ink); padding:0 4px; }
   .plot .col { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; cursor:pointer; position:relative; }
@@ -255,8 +253,6 @@
         <div class="bar good"><span>OptRoute</span><i><b id="fGoodBar"></b></i><em id="fGood">—</em></div>
         <div class="delta" id="fDelta">—</div></div>
       <div class="stat save"><div class="lbl"><svg class="i"><use href="#gain"/></svg>Économie carburant d'un camion, sur 26 jours</div><div class="val" id="sMonth">—</div><div class="hint" style="margin:2px 0 0" id="sMonthSub"></div></div>
-      <div class="stat pay"><div class="lbl"><svg class="i"><use href="#tag"/></svg>Abonnement : 40 000 DA / mois pour toute la flotte</div>
-        <div class="paybar"><b id="payBar"></b></div><div class="payTxt" id="payTxt">—</div></div>
       <p class="hint" style="margin:0">Distances et durées routières réelles entre les communes d'Oran (données © contributeurs OpenStreetMap, calcul OSRM). Positions sur la carte approximatives. Carburant : 15, 25 ou 35 L/100 km selon le camion, gasoil à 31 DA/L.</p>
     </div>
   </div>
@@ -300,18 +296,14 @@
 </div></section>
 
 <!-- ROI -->
-<section class="alt" id="prix"><div class="wrap reveal">
-  <h2>Combien ça rapporte ?</h2>
+<section class="alt" id="economie"><div class="wrap reveal">
+  <h2>Combien ça fait économiser ?</h2>
   <p class="sub">Combien de camions avez-vous aujourd'hui ?</p>
   <input type="range" id="nVeh" min="1" max="10" value="5" aria-label="Nombre de camions" style="margin-top:16px" />
   <div class="vlabel"><span id="vVal">5</span> camions</div>
   <div class="seg" id="gseg" style="margin-top:14px"><button data-t="s">Petit camion</button><button data-t="m" class="on">Camion moyen</button><button data-t="g">Gros camion</button></div>
   <div class="roi">
-    <div class="rb save"><div class="hd"><svg class="i"><use href="#fuel"/></svg>Économie</div><div class="n" id="rSave">—</div><small>par mois</small></div>
-    <div class="op">−</div>
-    <div class="rb price"><div class="hd"><svg class="i"><use href="#tag"/></svg>Abonnement OptRoute</div><div class="n" id="rPrice">—</div><small><span id="rPack">par mois · toute la flotte</span></small></div>
-    <div class="op">=</div>
-    <div class="rb gain" id="rGainBox"><div class="hd"><svg class="i"><use href="#gain"/></svg>Gain net</div><div class="n" id="rGain">—</div><small>par mois</small></div>
+    <div class="rb save" style="max-width:none;padding:28px 48px"><div class="hd"><svg class="i"><use href="#gain"/></svg>Économie estimée</div><div class="n" id="rSave" style="font-size:clamp(44px,8vw,76px)">—</div><small>par mois, camions et carburant en moins</small></div>
   </div>
   <p class="foot" id="gnote">—</p>
 </div></section>
@@ -422,9 +414,6 @@ const COMMUNES=[['Es Senia',-0.632,35.645],['Hassi Ammar',-0.585,35.655],['Hassi
     set('f',lB,lG,v=>Math.round(v)+' L',v=>Math.round(v)+' L  ≈ '+Math.round(v*GASOIL)+' DA',lB);
     const dm=(lB-lG)*GASOIL*26;
     document.getElementById('sMonth').textContent=n?'≈ '+Math.round(dm).toLocaleString('fr-FR')+' DA':'—';
-    const PAY=40000,pr=n?dm/PAY:0,pb=document.getElementById('payBar'),pt=document.getElementById('payTxt'),box=pt.parentNode;
-    pb.style.width=Math.min(100,pr*100)+'%';box.classList.toggle('ok',pr>=1);
-    pt.textContent=!n?'—':pr>=1?'Abonnement remboursé · gain net +'+Math.round(dm-PAY).toLocaleString('fr-FR')+' DA / mois':'Un seul camion couvre '+Math.round(pr*100)+' % de l\'abonnement. Il couvre toute la flotte : voyez les camions économisés.';
     document.getElementById('sMonthSub').textContent=n?'et '+Math.round((mB-mG)*26/60)+' h de conduite en moins, par véhicule':'';
   }
   function setMode(m){mode=m;tabBad.className=m==='bad'?'on bad':'';tabGood.className=m==='good'?'on good':'';render(true);}
@@ -477,19 +466,12 @@ const COMMUNES=[['Es Senia',-0.632,35.645],['Hassi Ammar',-0.585,35.655],['Hassi
   /* gain : camions évités + carburant en moins sur les camions restants */
   const TRUCK_DAY={s:930,m:1550,g:2170},TNAME={s:'petit camion',m:'camion moyen',g:'gros camion'},FUEL_CUT=0.4,KEEP=0.7;   // DA/jour pour 200 km ; −40 % de carburant ; 30 % de camions en moins
   let gt='m';const vs=document.getElementById('nVeh'),gf=x=>Math.round(x).toLocaleString('fr-FR')+' DA';
-  const gcalc=(n,t)=>{const o=Math.max(1,Math.round(n*KEEP)),c=TRUCK_DAY[t],day=(n-o)*c+o*c*FUEL_CUT,fee=n<=5?40000:70000;return{o,saving:day*26,fee,net:day*26-fee};};
+  const gcalc=(n,t)=>{const o=Math.max(1,Math.round(n*KEEP)),c=TRUCK_DAY[t],day=(n-o)*c+o*c*FUEL_CUT;return{o,saving:day*26};};
   function roi(){
     const n=+vs.value,r=gcalc(n,gt);
     document.getElementById('vVal').textContent=n;
     document.getElementById('rSave').textContent=gf(r.saving);
-    document.getElementById('rPrice').textContent=gf(r.fee);
-    document.getElementById('rPack').textContent='toute la flotte, ≤ '+(n<=5?5:10)+' camions';
-    let k=0;for(let i=1;i<=10;i++){if(gcalc(i,gt).net>=0){k=i;break;}}
-    document.getElementById('rGain').textContent=r.net>=0?'+'+gf(r.net):'Dès '+k+' camions';
-    document.getElementById('rGainBox').classList.remove('neg');
-    document.querySelector('#rGainBox small').textContent=r.net>=0?'par mois':'pour que l\'abonnement soit rentable';
-    document.getElementById('gnote').textContent=(r.net<0?'OptRoute devient rentable à partir de '+k+' camions de ce type. ':'')+
-      'Économie : '+((n-r.o)>0?(n-r.o)+' camion'+((n-r.o)>1?'s':'')+' en moins ('+TNAME[gt]+', 200 km par jour) + ':'')+Math.round(FUEL_CUT*100)+' % de carburant en moins sur '+((n-r.o)>0?'les '+r.o+' autres':'votre camion')+', 26 jours par mois. Sans compter chauffeurs, entretien et heures gagnées. Estimation.';
+    document.getElementById('gnote').textContent='Économie : '+((n-r.o)>0?(n-r.o)+' camion'+((n-r.o)>1?'s':'')+' en moins ('+TNAME[gt]+', 200 km par jour) + ':'')+Math.round(FUEL_CUT*100)+' % de carburant en moins sur '+((n-r.o)>0?'les '+r.o+' autres':'votre camion')+', 26 jours par mois. Sans compter chauffeurs, entretien et heures gagnées. Estimation.';
   }
   vs.oninput=roi;
   document.querySelectorAll('#gseg button').forEach(b=>b.onclick=()=>{gt=b.dataset.t;document.querySelectorAll('#gseg button').forEach(x=>x.classList.toggle('on',x===b));roi();});
