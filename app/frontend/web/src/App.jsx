@@ -2,8 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { APIProvider } from "@vis.gl/react-google-maps";
 import MapView from "./components/MapView.jsx";
 import LocationSearch from "./components/LocationSearch.jsx";
-import StopTools from "./components/StopTools.jsx";
-import StopList from "./components/StopList.jsx";
+import Tiles from "./components/Tiles.jsx";
+import Stepper from "./components/Stepper.jsx";
+import StopCards from "./components/StopCards.jsx";
+import T from "./lib/text.js";
+import { norm, COUNTRY } from "./lib/communes.js";
 import RoutePanel from "./components/RoutePanel.jsx";
 import { getConfig, optimize } from "./lib/api.js";
 import { timeToSeconds } from "./lib/time.js";
@@ -28,6 +31,8 @@ export default function App() {
   const [shiftStart, setShiftStart] = useState("08:00");
   const [shiftEnd, setShiftEnd] = useState("16:00");
   const [view, setView] = useState("plan");
+  const [step, setStep] = useState(1);
+  const [addOpen, setAddOpen] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -88,9 +93,31 @@ export default function App() {
     [nextStopNum, defaults]
   );
 
-  const handleApplyAll = () => {
-    setStops((prev) => prev.map((s) => ({ ...s, demand: defaults.demand, timeWindowStart: defaults.start, timeWindowEnd: defaults.end })));
+  // Applique une valeur (produits ou créneau) à tous les arrêts, et aux futurs arrêts.
+  const handleAll = (patch) => {
+    setDefaults((d) => ({ ...d, ...patch }));
+    setStops((prev) =>
+      prev.map((s) => ({
+        ...s,
+        ...(patch.demand !== undefined ? { demand: patch.demand } : {}),
+        ...(patch.start ? { timeWindowStart: patch.start, timeWindowEnd: patch.end } : {}),
+      }))
+    );
     setResult(null);
+  };
+
+  const pickDepot = ({ name, lat, lon }) => {
+    setDepot({ address: `${name}, ${COUNTRY}`, lat, lon });
+    setResult(null);
+  };
+
+  const toggleTown = ({ name, lat, lon, on }) => {
+    if (on) {
+      const found = stops.find((s) => norm(s.address.split(",")[0]) === norm(name));
+      if (found) handleRemoveStop(found.id);
+    } else {
+      handleStopSelected({ address: `${name}, ${COUNTRY}`, lat, lon });
+    }
   };
 
   const handleRemoveStop = useCallback((id) => {
@@ -196,78 +223,140 @@ export default function App() {
 
           {showResult ? (
             <div className="sidebar-scroll">
-              <button type="button" className="back-btn" onClick={() => setView("plan")}>
+              <button type="button" className="back-btn" onClick={() => { setView("plan"); setStep(1); }}>
                 ← Edit
               </button>
               <RoutePanel result={result} stops={stops} capacity={vehicleCapacity} onShowMap={() => setActiveTab("map")} />
             </div>
           ) : (
             <>
-              <div className="plan-view">
-                <section className="mini">
-                  <h2 className="mini-title"><span className="step-num">1</span> Start</h2>
-                  {depot ? (
-                    <div className="chip">
-                      <span className="chip-icon">🏠</span>
-                      <span className="chip-text" title={depot.address}>{depot.address}</span>
-                      <button className="chip-clear" onClick={handleClearDepot} aria-label="Change the starting point">×</button>
+              <nav className="steps">
+                {T.steps.map((label, i) => {
+                  const n = i + 1;
+                  const reachable = n === 1 || (n === 2 && depot) || (n === 3 && depot && stops.length > 0 && stopsComplete);
+                  return (
+                    <button
+                      type="button"
+                      key={label}
+                      disabled={!reachable}
+                      className={`step-pill ${step === n ? "on" : ""} ${step > n ? "done" : ""}`}
+                      onClick={() => setStep(n)}
+                    >
+                      <span className="step-dot">{step > n ? "✓" : n}</span>
+                      {label}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <div className="step-body">
+                {step === 1 && (
+                  <>
+                    {depot && (
+                      <div className="chip depot-chip">
+                        <span className="chip-icon">🏠</span>
+                        <span className="chip-text" title={depot.address}>{depot.address}</span>
+                        <button className="chip-clear" onClick={handleClearDepot} aria-label="×">×</button>
+                      </div>
+                    )}
+                    <div className="tiles-label">{T.pickTown}</div>
+                    <Tiles isOn={(name) => depot && norm(depot.address.split(",")[0]) === norm(name)} onPick={pickDepot} />
+                    <div className="tiles-label">{T.orSearch}</div>
+                    <LocationSearch placeholder={T.depotPh} onPlaceSelected={handleDepotSelected} />
+                  </>
+                )}
+
+                {step === 2 && (
+                  <>
+                    {(addOpen || stops.length === 0) ? (
+                      <>
+                        <div className="tiles-label">{T.pickTown}</div>
+                        <Tiles isOn={(name) => stops.some((s) => norm(s.address.split(",")[0]) === norm(name))} onPick={toggleTown} />
+                      </>
+                    ) : null}
+                    {stops.length > 0 && (
+                      <button type="button" className="add-toggle" onClick={() => setAddOpen((o) => !o)}>
+                        {addOpen ? "✓ OK" : "＋ Add a town"}
+                      </button>
+                    )}
+                    <LocationSearch placeholder={T.stopPh} onPlaceSelected={handleStopSelected} bias={depot} />
+                    {stops.length > 0 && (
+                      <>
+                        <div className="all-bar">
+                          <span className="all-label">{T.all}</span>
+                          <Stepper value={defaults.demand} min={1} step={5} onChange={(v) => handleAll({ demand: v })} label={T.itemsLbl} />
+                          <div className="chips">
+                            {[[T.morning, "08:00", "12:00"], [T.afternoon, "13:00", "17:00"], [T.day, "08:00", "17:00"]].map(([label, a, b]) => (
+                              <button type="button" key={label} className="chip" onClick={() => handleAll({ start: a, end: b })}>{label}</button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="list-head">
+                          <span>{stops.length} {T.stopsLbl}</span>
+                          <button className="link-btn" onClick={handleClearStops}>{T.clear}</button>
+                        </div>
+                        <StopCards stops={stops} onRemove={handleRemoveStop} onUpdate={handleUpdateStop} />
+                      </>
+                    )}
+                  </>
+                )}
+
+                {step === 3 && (
+                  <>
+                    <div className="big-field">
+                      <div className="bf-label">{T.vehicles}</div>
+                      <Stepper value={String(maxVehicles)} min={1} max={50} onChange={(v) => setMaxVehicles(Math.min(50, Math.max(1, parseInt(v, 10) || 1)))} label={T.vehicles} />
+                      <div className="chips">
+                        {[1, 2, 3, 4, 5, 6].map((n) => (
+                          <button type="button" key={n} className={`chip ${maxVehicles === n ? "solid" : ""}`} onClick={() => setMaxVehicles(n)}>{n}</button>
+                        ))}
+                      </div>
                     </div>
-                  ) : (
-                    <LocationSearch placeholder="Your depot…" onPlaceSelected={handleDepotSelected} />
-                  )}
-                </section>
-
-                <section className="mini stops-section">
-                  <h2 className="mini-title">
-                    <span className="step-num">2</span> Stops
-                    {stops.length > 0 && <span className="count-badge">{stops.length}</span>}
-                    {stops.length > 0 && <button className="link-btn" onClick={handleClearStops}>Clear</button>}
-                  </h2>
-                  <LocationSearch placeholder="Add an address…" onPlaceSelected={handleStopSelected} bias={depot} />
-                  <StopTools stops={stops} defaults={defaults} setDefaults={setDefaults} onApplyAll={handleApplyAll} onQuickAdd={handleStopSelected} />
-                  <StopList stops={stops} onRemove={handleRemoveStop} onUpdate={handleUpdateStop} />
-                </section>
-
-                <section className="mini">
-                  <h2 className="mini-title"><span className="step-num">3</span> Fleet</h2>
-                  <div className="fleet-grid">
-                    <label>
-                      <span>Capacity</span>
-                      <input type="number" min="1" value={vehicleCapacity} onChange={(e) => setVehicleCapacity(parseInt(e.target.value, 10) || 1)} />
-                    </label>
-                    <label>
-                      <span>Vehicles</span>
-                      <input type="number" min="1" max="50" value={maxVehicles} onChange={(e) => setMaxVehicles(Math.min(50, Math.max(1, parseInt(e.target.value, 10) || 1)))} />
-                    </label>
-                    <label className="wide">
-                      <span>Hours</span>
-                      <div className="time-range small">
+                    <div className="big-field">
+                      <div className="bf-label">{T.capacity} <small>({T.items})</small></div>
+                      <Stepper value={String(vehicleCapacity)} min={1} step={10} onChange={(v) => setVehicleCapacity(parseInt(v, 10) || 1)} label={T.capacity} />
+                      <div className="chips">
+                        {[30, 50, 70, 100].map((n) => (
+                          <button type="button" key={n} className={`chip ${vehicleCapacity === n ? "solid" : ""}`} onClick={() => setVehicleCapacity(n)}>{n}</button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="big-field">
+                      <div className="bf-label">{T.hours}</div>
+                      <div className="time-range">
                         <input type="time" value={shiftStart} onChange={(e) => setShiftStart(e.target.value)} />
                         <span>–</span>
                         <input type="time" value={shiftEnd} onChange={(e) => setShiftEnd(e.target.value)} />
                       </div>
-                    </label>
-                  </div>
-                </section>
+                    </div>
+                    <div className="insight">
+                      {totalDemand} {T.items} ÷ {vehicleCapacity} → <strong>{T.minimum} : {Math.max(1, Math.ceil(totalDemand / (vehicleCapacity || 1)))}</strong>
+                    </div>
+                  </>
+                )}
               </div>
 
-              <footer className="sidebar-footer">
-                {stops.length > 0 && (
-                  <div className="footer-summary">
-                    {stops.length} stops · {totalDemand} items
-                  </div>
-                )}
-                {!depot && <div className="footer-hint">⚠ Choose the start.</div>}
-                {depot && stops.length === 0 && <div className="footer-hint">⚠ Add a stop.</div>}
-                {stops.length > 0 && !stopsComplete && <div className="footer-hint">⚠ Complete the stops.</div>}
+              <footer className="sidebar-footer wiz">
                 {error && <div className="error-box">{error}</div>}
-                <button type="button" className="optimize-btn" onClick={handleOptimize} disabled={!canOptimize}>
-                  {loading ? (
-                    <><span className="spinner sm" /> Working…</>
-                  ) : (
-                    <>⚡ Optimize</>
+                <div className="nav-row">
+                  {step > 1 && (
+                    <button type="button" className="ghost-btn" onClick={() => setStep(step - 1)}>← {T.back}</button>
                   )}
-                </button>
+                  {step < 3 ? (
+                    <button
+                      type="button"
+                      className="optimize-btn"
+                      onClick={() => setStep(step + 1)}
+                      disabled={step === 1 ? !depot : stops.length === 0 || !stopsComplete}
+                    >
+                      {T.next} →
+                    </button>
+                  ) : (
+                    <button type="button" className="optimize-btn" onClick={handleOptimize} disabled={!canOptimize}>
+                      {loading ? <><span className="spinner sm" /> {T.working}</> : <>⚡ {T.go}</>}
+                    </button>
+                  )}
+                </div>
               </footer>
             </>
           )}
