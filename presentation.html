@@ -226,11 +226,12 @@
     const n=+v.value,r=calc(n,tt);
     document.getElementById('nV').textContent=n;
     const net=document.getElementById('net'),box=document.getElementById('hugeBox');
-    net.textContent=(r.net>=0?'+':'−')+fmt(Math.abs(r.net));box.classList.toggle('neg',r.net<0);
-    document.getElementById('calc').innerHTML='Économie '+'<b>'+fmt(r.saving)+'</b> − abonnement <b>'+fmt(r.fee)+'</b>';
     let k=0;for(let i=1;i<=10;i++){if(calc(i,tt).net>=0){k=i;break;}}
-    document.getElementById('gnote').textContent=(r.net<0?'À cette taille de flotte, OptRoute n\'est pas encore rentable'+(k?' : il l\'est dès '+k+' camions.':'.')+' ':'')+
-      'Économie = '+(n-r.o)+' camion'+((n-r.o)>1?'s':'')+' en moins (carburant, '+CAPN[tt]+', 200 km par jour) + '+Math.round(FUEL_CUT*100)+' % de carburant en moins sur les '+r.o+' autres. Sans compter chauffeurs, entretien et heures gagnées. Estimation.';
+    box.classList.remove('neg');box.querySelector('small').style.display=r.net>=0?'':'none';
+    net.textContent=r.net>=0?'+'+fmt(r.net):'Dès '+k+' camions';
+    document.getElementById('calc').innerHTML='Économie '+'<b>'+fmt(r.saving)+'</b> − abonnement <b>'+fmt(r.fee)+'</b>';
+    document.getElementById('gnote').textContent=(r.net<0?'OptRoute devient rentable à partir de '+k+' camions de ce type. ':'')+
+      'Économie = '+((n-r.o)>0?(n-r.o)+' camion'+((n-r.o)>1?'s':'')+' en moins ('+CAPN[tt]+', 200 km par jour) + ':'')+Math.round(FUEL_CUT*100)+' % de carburant en moins sur '+((n-r.o)>0?'les '+r.o+' autres':'votre camion')+'. Sans compter chauffeurs, entretien et heures gagnées. Estimation.';
   }
   v.oninput=gain;
   document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{tt=b.dataset.t;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));gain();});

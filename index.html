@@ -484,11 +484,12 @@ const COMMUNES=[['Es Senia',-0.632,35.645],['Hassi Ammar',-0.585,35.655],['Hassi
     document.getElementById('rSave').textContent=gf(r.saving);
     document.getElementById('rPrice').textContent=gf(r.fee);
     document.getElementById('rPack').textContent='toute la flotte, ≤ '+(n<=5?5:10)+' camions';
-    document.getElementById('rGain').textContent=(r.net>=0?'+':'−')+gf(Math.abs(r.net));
-    document.getElementById('rGainBox').classList.toggle('neg',r.net<0);
     let k=0;for(let i=1;i<=10;i++){if(gcalc(i,gt).net>=0){k=i;break;}}
-    document.getElementById('gnote').textContent=(r.net<0?'À cette taille de flotte, OptRoute n\'est pas encore rentable'+(k?' : il l\'est dès '+k+' camions. ':'. '):'')+
-      'Économie : '+(n-r.o)+' camion'+((n-r.o)>1?'s':'')+' en moins ('+TNAME[gt]+', 200 km par jour) + '+Math.round(FUEL_CUT*100)+' % de carburant en moins sur les '+r.o+' autres, 26 jours par mois. Sans compter chauffeurs, entretien et heures gagnées. Estimation.';
+    document.getElementById('rGain').textContent=r.net>=0?'+'+gf(r.net):'Dès '+k+' camions';
+    document.getElementById('rGainBox').classList.remove('neg');
+    document.querySelector('#rGainBox small').textContent=r.net>=0?'par mois':'pour que l\'abonnement soit rentable';
+    document.getElementById('gnote').textContent=(r.net<0?'OptRoute devient rentable à partir de '+k+' camions de ce type. ':'')+
+      'Économie : '+((n-r.o)>0?(n-r.o)+' camion'+((n-r.o)>1?'s':'')+' en moins ('+TNAME[gt]+', 200 km par jour) + ':'')+Math.round(FUEL_CUT*100)+' % de carburant en moins sur '+((n-r.o)>0?'les '+r.o+' autres':'votre camion')+', 26 jours par mois. Sans compter chauffeurs, entretien et heures gagnées. Estimation.';
   }
   vs.oninput=roi;
   document.querySelectorAll('#gseg button').forEach(b=>b.onclick=()=>{gt=b.dataset.t;document.querySelectorAll('#gseg button').forEach(x=>x.classList.toggle('on',x===b));roi();});
