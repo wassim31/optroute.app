@@ -57,6 +57,18 @@
   @keyframes mpop { from { opacity:0; transform:scale(.3); } to { opacity:1; transform:scale(1); } }
   @keyframes mdraw { to { stroke-dashoffset:0; } }
   @keyframes wslide { from { opacity:0; transform:translateY(10px); letter-spacing:6px; } to { opacity:1; transform:none; letter-spacing:-.5px; } }
+  .tagline { display:inline-block; background:rgba(78,204,163,.15); border:1px solid rgba(78,204,163,.4); color:var(--green); font-weight:800; font-size:clamp(12px,1.5vw,15px); letter-spacing:2px; text-transform:uppercase; padding:6px 16px; border-radius:99px; margin-bottom:clamp(10px,2vh,18px); }
+  .fleet { display:grid; grid-template-columns:1fr 1fr; gap:clamp(12px,2.4vw,30px); width:min(860px,100%); margin-top:clamp(12px,2.4vh,24px); }
+  .fcol { border-radius:22px; padding:clamp(14px,2.2vh,22px) 16px; background:rgba(255,255,255,.05); border:2px solid rgba(255,255,255,.1); }
+  .fcol.bad { border-color:rgba(255,123,123,.45); } .fcol.good { border-color:rgba(78,204,163,.6); box-shadow:0 10px 40px rgba(78,204,163,.18); }
+  .ft { font-weight:700; font-size:clamp(14px,1.8vw,18px); margin-bottom:8px; } .fcol.bad .ft { color:var(--red); } .fcol.good .ft { color:var(--green); }
+  .trucks { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; min-height:40px; } .trucks .i { width:clamp(26px,3.4vw,38px); height:clamp(26px,3.4vw,38px); }
+  .fcol.bad .trucks .i { color:var(--red); } .fcol.good .trucks .i { color:var(--green); }
+  .fn { font-size:clamp(48px,9vw,96px); font-weight:800; line-height:1; margin-top:6px; } .fcol.bad .fn { color:var(--red); } .fcol.good .fn { color:var(--green); }
+  .badge { background:var(--green); color:#06281f; font-weight:800; font-size:clamp(18px,2.8vw,28px); padding:12px 30px; border-radius:50px; margin-top:clamp(14px,2.6vh,24px); box-shadow:0 10px 36px rgba(78,204,163,.35); }
+  .seg { display:flex; background:rgba(255,255,255,.08); border-radius:50px; padding:4px; margin-top:clamp(8px,1.6vh,14px); }
+  .seg button { border:0; background:transparent; color:var(--muted); font:700 clamp(13px,1.6vw,16px) 'Segoe UI',sans-serif; padding:10px clamp(12px,2vw,20px); border-radius:50px; cursor:pointer; } .seg button.on { background:var(--green); color:#06281f; }
+  .huge.neg, .huge.neg span { color:var(--red); }
   .rise { opacity:0; } .slide.active .rise { animation:rise .6s ease both; }
   .slide.active .rise:nth-child(2) { animation-delay:.15s; } .slide.active .rise:nth-child(3) { animation-delay:.3s; } .slide.active .rise:nth-child(4) { animation-delay:.45s; }
   @keyframes rise { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
@@ -96,7 +108,7 @@
   <div class="slide s-first active">
     <div class="intro"><svg class="mark big" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c83fd"/><stop offset="1" stop-color="#4ecca3"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lgb)"/><path class="mpath" d="M13 35C13 24 24 32 24 23C24 15 35 20 35 12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle class="mdot" cx="13" cy="35" r="3.6" fill="#fff"/><circle class="mdot2" cx="35" cy="12" r="4.6" fill="#ffd166" stroke="#fff" stroke-width="2"/></svg><div class="word anim">Opt<span>Route</span></div></div>
     <h1 class="anim a1">Livrez autant,<br>avec <span class="green">moins de camions</span><br>et moins de carburant.</h1>
-    <p class="sub anim a2">OptRoute organise vos tournées à votre place.</p>
+    <p class="sub anim a2">OptRoute choisit le bon nombre de camions, le meilleur ordre et la meilleure route.</p>
     <div class="hint anim a3">Appuyez sur « Suivant » ou glissez <span class="arrow">→</span></div>
   </div>
 
@@ -104,9 +116,9 @@
   <div class="slide">
     <h2>Aujourd'hui, vos camions<br><span class="red">roulent plus que nécessaire</span></h2>
     <div class="lines">
-      <div class="line rise"><div class="ic"><svg class="i"><use href="#route"/></svg></div><div>Trop de kilomètres</div></div>
-      <div class="line rise"><div class="ic"><svg class="i"><use href="#clock"/></svg></div><div>Trop d'heures de conduite</div></div>
-      <div class="line rise"><div class="ic"><svg class="i"><use href="#fuel"/></svg></div><div>Trop de carburant<small>Environ 4 000 DA par jour et par camion</small></div></div>
+      <div class="line rise"><div class="ic"><svg class="i"><use href="#truck"/></svg></div><div>Trop de camions sur la route<small>Des camions à moitié vides sortent chaque jour</small></div></div>
+      <div class="line rise"><div class="ic"><svg class="i"><use href="#route"/></svg></div><div>Trop de kilomètres et d'heures</div></div>
+      <div class="line rise"><div class="ic"><svg class="i"><use href="#fuel"/></svg></div><div>Trop de carburant<small>Un camion moyen : 620 à 930 DA tous les 100 km</small></div></div>
     </div>
   </div>
 
@@ -115,37 +127,52 @@
     <h2>Simple comme <span class="green">1, 2, 3</span></h2>
     <div class="lines steps">
       <div class="line rise"><div class="ic"><svg class="i"><use href="#edit"/></svg></div><div>Vous donnez vos adresses</div></div>
-      <div class="line rise"><div class="ic"><svg class="i"><use href="#cpu"/></svg></div><div>OptRoute trouve le meilleur ordre<small>et le bon nombre de camions</small></div></div>
+      <div class="line rise"><div class="ic"><svg class="i"><use href="#cpu"/></svg></div><div>OptRoute choisit le bon nombre de camions<small>et le meilleur ordre pour chacun</small></div></div>
       <div class="line rise"><div class="ic"><svg class="i"><use href="#truck"/></svg></div><div>Vos chauffeurs suivent la tournée</div></div>
     </div>
   </div>
 
-  <!-- 4 -->
+  <!-- 4 · VÉHICULES -->
   <div class="slide">
-    <h2>Le résultat, <span class="green">chaque jour</span></h2>
-    <div class="stats">
-      <div class="stat rise"><b>−46 %</b><span>de kilomètres</span></div>
-      <div class="stat rise"><b>−2 h</b><span>de conduite</span></div>
-      <div class="stat rise"><b>−1 800 DA</b><span>de carburant</span></div>
+    <div class="tagline">Notre force n°1</div>
+    <h2>Le bon nombre de <span class="green">camions</span></h2>
+    <div class="vl"><span id="nD">40</span> livraisons par jour</div>
+    <input type="range" id="del" min="10" max="60" step="2" value="40" aria-label="Livraisons par jour" />
+    <div class="fleet">
+      <div class="fcol bad"><div class="ft">À la main</div><div class="trucks" id="tB"></div><div class="fn" id="cB">—</div></div>
+      <div class="fcol good"><div class="ft">Avec OptRoute</div><div class="trucks" id="tG"></div><div class="fn" id="cG">—</div></div>
     </div>
-    <p class="small">Exemple réel : 8 clients à Oran, tournée à la main comparée à la tournée OptRoute, sur les vraies routes.</p>
+    <div class="badge" id="vS">—</div>
+    <p class="small">Chaque camion en moins, c'est aussi un chauffeur et un entretien en moins. Un camion moyen qui roule 200 km par jour consomme environ 1 550 DA de carburant. Hypothèse : 10 livraisons par camion ; à la main, les camions partent remplis à 70 %.</p>
   </div>
 
   <!-- 5 -->
   <div class="slide">
-    <h2>Ce que vous <span class="green">gagnez</span></h2>
-    <div class="vl"><span id="nV">5</span> véhicules</div>
-    <input type="range" id="veh" min="1" max="10" value="5" aria-label="Nombre de véhicules" />
-    <div class="huge"><span id="net">—</span> <small>par mois</small></div>
-    <div class="calc">Carburant économisé <b id="sv">—</b> − abonnement <b id="fe">—</b></div>
-    <p class="small">Estimation : 8 clients par jour et par véhicule, 26 jours par mois, −46 % de carburant. Vos résultats dépendent de vos tournées.</p>
+    <h2>Et chaque camion roule <span class="green">moins</span></h2>
+    <div class="stats">
+      <div class="stat rise"><b>−46 %</b><span>de kilomètres</span></div>
+      <div class="stat rise"><b>−2 h</b><span>de conduite</span></div>
+      <div class="stat rise"><b>−1 085 DA</b><span>de carburant par jour</span></div>
+    </div>
+    <p class="small">Exemple réel : 8 clients à Oran, sur les vraies routes. Carburant d'un camion moyen : 25 L/100 km, soit environ 7,75 DA par km.</p>
   </div>
 
   <!-- 6 -->
   <div class="slide">
+    <h2>Ce que vous <span class="green">gagnez</span></h2>
+    <div class="vl"><span id="nV">5</span> camions aujourd'hui</div>
+    <input type="range" id="veh" min="1" max="10" value="5" aria-label="Nombre de camions" />
+    <div class="seg" id="seg"><button data-t="s">Petit camion</button><button data-t="m" class="on">Camion moyen</button><button data-t="g">Gros camion</button></div>
+    <div class="huge" id="hugeBox"><span id="net">—</span> <small>par mois</small></div>
+    <div class="calc" id="calc">—</div>
+    <p class="small" id="gnote">—</p>
+  </div>
+
+  <!-- 7 -->
+  <div class="slide">
     <h2>Un prix simple</h2>
     <div class="price">40 000 DA <small>par mois</small></div>
-    <p class="sub">Pour toute votre flotte, jusqu'à 5 véhicules.<br><span class="green">Remboursé dès le premier mois.</span></p>
+    <p class="sub">Pour toute votre flotte, jusqu'à 5 véhicules.<br><span class="green">Rentable dès 2 à 3 camions.</span></p>
     <p class="small">Jusqu'à 10 véhicules : 70 000 DA par mois.</p>
     <a class="btn" href="https://sunny-love-production-7a78.up.railway.app/" target="_blank" rel="noopener">Essayer sur ma tournée →</a>
   </div>
@@ -154,7 +181,7 @@
 
 <nav class="nav">
   <button class="nbtn" id="prev" disabled>← Retour</button>
-  <div class="mid"><span id="count">1 / 6</span><div class="dots" id="dots"></div></div>
+  <div class="mid"><span id="count">1 / 7</span><div class="dots" id="dots"></div></div>
   <button class="nbtn cue" id="next">Suivant →</button>
 </nav>
 
@@ -179,15 +206,35 @@
   document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=ty=null;if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy))return;dx<0?go(cur+1):go(cur-1);},{passive:true});
   progress.style.width=(100/total)+'%';
 
-  /* gain */
-  const v=document.getElementById('veh'),f=x=>Math.round(x).toLocaleString('fr-FR')+' DA';
-  function gain(){
-    const n=+v.value,saving=4000*26*0.46*n,fee=n<=5?40000:70000;
-    document.getElementById('nV').textContent=n;
-    document.getElementById('net').textContent='+'+f(saving-fee);
-    document.getElementById('sv').textContent=f(saving);document.getElementById('fe').textContent=f(fee);
+  /* véhicules */
+  const fmt=x=>Math.round(x).toLocaleString('fr-FR')+' DA',icons=n=>'<svg class="i"><use href="#truck"/></svg>'.repeat(n);
+  const dl=document.getElementById('del');
+  function trucks(){
+    const n=+dl.value,bad=Math.ceil(n/7),good=Math.ceil(n/10),d=bad-good;
+    document.getElementById('nD').textContent=n;
+    document.getElementById('tB').innerHTML=icons(bad);document.getElementById('tG').innerHTML=icons(good);
+    document.getElementById('cB').textContent=bad;document.getElementById('cG').textContent=good;
+    document.getElementById('vS').textContent=d>0?d+' camion'+(d>1?'s':'')+' en moins':'Déjà optimal à ce volume';
   }
-  v.oninput=gain;gain();
+  dl.oninput=trucks;trucks();
+
+  /* gain : camions évités + carburant en moins sur les camions restants */
+  const TRUCK_DAY={s:930,m:1550,g:2170},CAPN={s:'petit camion',m:'camion moyen',g:'gros camion'},FUEL_CUT=0.4,KEEP=0.7;   // DA/jour (200 km), −40 % de carburant, 30 % de camions en moins
+  let tt='m';const v=document.getElementById('veh');
+  const calc=(n,t)=>{const o=Math.max(1,Math.round(n*KEEP)),c=TRUCK_DAY[t],day=(n-o)*c+o*c*FUEL_CUT,fee=n<=5?40000:70000;return{o,saving:day*26,fee,net:day*26-fee};};
+  function gain(){
+    const n=+v.value,r=calc(n,tt);
+    document.getElementById('nV').textContent=n;
+    const net=document.getElementById('net'),box=document.getElementById('hugeBox');
+    net.textContent=(r.net>=0?'+':'−')+fmt(Math.abs(r.net));box.classList.toggle('neg',r.net<0);
+    document.getElementById('calc').innerHTML='Économie '+'<b>'+fmt(r.saving)+'</b> − abonnement <b>'+fmt(r.fee)+'</b>';
+    let k=0;for(let i=1;i<=10;i++){if(calc(i,tt).net>=0){k=i;break;}}
+    document.getElementById('gnote').textContent=(r.net<0?'À cette taille de flotte, OptRoute n\'est pas encore rentable'+(k?' : il l\'est dès '+k+' camions.':'.')+' ':'')+
+      'Économie = '+(n-r.o)+' camion'+((n-r.o)>1?'s':'')+' en moins (carburant, '+CAPN[tt]+', 200 km par jour) + '+Math.round(FUEL_CUT*100)+' % de carburant en moins sur les '+r.o+' autres. Sans compter chauffeurs, entretien et heures gagnées. Estimation.';
+  }
+  v.oninput=gain;
+  document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{tt=b.dataset.t;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));gain();});
+  gain();
 })();
 </script>
 </body>
