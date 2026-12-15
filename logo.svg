@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="OptRoute">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b63f0"/><stop offset="1" stop-color="#2bb889"/></linearGradient></defs>
   <rect width="64" height="64" rx="16" fill="url(#g)"/>
-  <g class="mgps" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="17" cy="17" r="5.500"/><path d="M17 8.500V11M17 23v2.500M8.500 17H11M23 17h2.500"/><circle cx="17" cy="17" r="1.500" fill="#fff" stroke="none"/></g>
+  <g class="mgps"><path d="M6 11l7.500-3.500L21 11l7.500-3.500v17L21 28l-7.500-3.500L6 28z" fill="#fff"/><path d="M13.500 7.500v17M21 11v17" stroke="#5b63f0" stroke-opacity=".45" stroke-width="1.400" fill="none"/><path d="M9.500 24C14 24 12 17.500 17 17.500S21 14 24 14" fill="none" stroke="#2bb889" stroke-width="1.800" stroke-linecap="round" stroke-dasharray="0.1 3.200"/><circle cx="24" cy="14" r="2.200" fill="#2bb889"/></g>
   <!-- trajet long (à la main) en filigrane -->
   <path d="M34 52C46 60 62 50 54 38C52 35 49 34 47 34" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 4.5"/>
   <!-- trajet optimisé : GPS pointillé du camion au point d'arrivée -->
