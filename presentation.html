@@ -47,12 +47,12 @@
   .mark.big { width:clamp(72px,12vh,110px); height:clamp(72px,12vh,110px); filter:drop-shadow(0 10px 30px rgba(124,131,253,.45)); }
   .word { font-size:clamp(26px,4vw,40px); font-weight:800; letter-spacing:-.5px; } .word span { color:var(--green); }
   .s-first h1 { font-size:clamp(28px,5vw,54px); }
-  .slide.active .intro .mark { animation:mpop .6s cubic-bezier(.2,1.4,.4,1) both; }
-  .slide.active .intro .mpath { stroke-dasharray:80; stroke-dashoffset:80; animation:mdraw 1s ease .5s forwards; }
-  .slide.active .intro .mdot { transform-box:fill-box; transform-origin:center; animation:mpop .4s ease .4s both; }
-  .slide.active .intro .mdot2 { transform-box:fill-box; transform-origin:center; animation:mpop .5s cubic-bezier(.2,1.6,.4,1) 1.45s both; }
-  .slide.active .word { animation:wslide .7s ease 1.3s both; }
-  .slide.active .a1 { animation:rise .7s ease 1.9s both; } .slide.active .a2 { animation:rise .7s ease 2.2s both; } .slide.active .a3 { animation:rise .7s ease 2.6s both; }
+  .slide.active .intro .mark { animation:mpop .3s cubic-bezier(.2,1.4,.4,1) both; }
+  .slide.active .intro .mpath { stroke-dasharray:80; stroke-dashoffset:80; animation:mdraw .45s ease .15s forwards; }
+  .slide.active .intro .mdot { transform-box:fill-box; transform-origin:center; animation:mpop .25s ease .1s both; }
+  .slide.active .intro .mdot2 { transform-box:fill-box; transform-origin:center; animation:mpop .3s cubic-bezier(.2,1.6,.4,1) .55s both; }
+  .slide.active .word { animation:wslide .35s ease .5s both; }
+  .slide.active .a1 { animation:rise .35s ease .7s both; } .slide.active .a2 { animation:rise .35s ease .85s both; } .slide.active .a3 { animation:rise .35s ease 1s both; }
   .anim { opacity:0; }
   @keyframes mpop { from { opacity:0; transform:scale(.3); } to { opacity:1; transform:scale(1); } }
   @keyframes mdraw { to { stroke-dashoffset:0; } }
