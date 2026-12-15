@@ -7,9 +7,25 @@ function formatDuration(seconds) {
   return h ? `${h}h${String(m).padStart(2, "0")}` : `${m} min`;
 }
 
-export default function RoutePanel({ result, stops, onShowMap }) {
+
+// Explique à l'utilisateur pourquoi plus d'un véhicule est nécessaire.
+function vehicleReason(result, stops, capacity) {
+  const used = result.vehicles_used;
+  if (used <= 1) return null;
+  const total = (stops ?? []).reduce((sum, s) => sum + (parseInt(s.demand, 10) || 0), 0);
+  const cap = Number(capacity) || 0;
+  if (!total || !cap) return null;
+  const byCapacity = Math.ceil(total / cap);
+  if (byCapacity >= used) {
+    return `${total} items to deliver, capacity of ${capacity} per vehicle: at least ${byCapacity} vehicles are needed.`;
+  }
+  return `Capacity alone would allow ${byCapacity} vehicle${byCapacity > 1 ? "s" : ""}, but delivery time slots or working hours require using ${used}.`;
+}
+
+export default function RoutePanel({ result, stops, capacity, onShowMap }) {
   if (!result) return null;
 
+  const reason = vehicleReason(result, stops, capacity);
   const nameById = Object.fromEntries((stops ?? []).map((s) => [s.id, s.address?.split(",")[0] ?? s.id]));
 
   return (
@@ -33,6 +49,7 @@ export default function RoutePanel({ result, stops, onShowMap }) {
           </span>
         </div>
       )}
+      {reason && <div className="fleet-reason">ℹ️ {reason}</div>}
       {result.routes.map((route, routeIndex) => {
         const etaByStop = {};
         for (const eta of route.stop_etas) etaByStop[eta.stop_id] = eta;

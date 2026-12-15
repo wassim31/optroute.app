@@ -651,3 +651,5 @@ input[type="time"]:focus {
 .results-map-btn { display: none; border: none; border-radius: 10px; padding: 7px 12px; background: #fff; color: #0f9d6b; font-weight: 700; cursor: pointer; }
 @media (max-width: 768px) { .results-map-btn { display: inline-block; } }
 @keyframes results-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.fleet-reason { padding: 10px 14px; border-radius: 12px; background: #eef2ff; border: 1px solid #d5dcff; color: #2b3280; font-size: 13px; font-weight: 600; line-height: 1.4; }

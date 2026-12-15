@@ -247,7 +247,7 @@ export default function App() {
               )}
             </section>
 
-            <RoutePanel result={result} stops={stops} onShowMap={() => setActiveTab("map")} />
+            <RoutePanel result={result} stops={stops} capacity={vehicleCapacity} onShowMap={() => setActiveTab("map")} />
           </div>
 
           <footer className="sidebar-footer">
