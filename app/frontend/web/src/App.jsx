@@ -197,7 +197,7 @@ export default function App() {
           {showResult ? (
             <div className="sidebar-scroll">
               <button type="button" className="back-btn" onClick={() => setView("plan")}>
-                ← Edit my route
+                ← Edit
               </button>
               <RoutePanel result={result} stops={stops} capacity={vehicleCapacity} onShowMap={() => setActiveTab("map")} />
             </div>
@@ -205,7 +205,7 @@ export default function App() {
             <>
               <div className="plan-view">
                 <section className="mini">
-                  <h2 className="mini-title"><span className="step-num">1</span> Where does the vehicle start?</h2>
+                  <h2 className="mini-title"><span className="step-num">1</span> Start</h2>
                   {depot ? (
                     <div className="chip">
                       <span className="chip-icon">🏠</span>
@@ -213,26 +213,26 @@ export default function App() {
                       <button className="chip-clear" onClick={handleClearDepot} aria-label="Change the starting point">×</button>
                     </div>
                   ) : (
-                    <LocationSearch placeholder="Search your depot…" onPlaceSelected={handleDepotSelected} />
+                    <LocationSearch placeholder="Your depot…" onPlaceSelected={handleDepotSelected} />
                   )}
                 </section>
 
                 <section className="mini stops-section">
                   <h2 className="mini-title">
-                    <span className="step-num">2</span> Where to deliver?
+                    <span className="step-num">2</span> Stops
                     {stops.length > 0 && <span className="count-badge">{stops.length}</span>}
-                    {stops.length > 0 && <button className="link-btn" onClick={handleClearStops}>Clear all</button>}
+                    {stops.length > 0 && <button className="link-btn" onClick={handleClearStops}>Clear</button>}
                   </h2>
-                  <LocationSearch placeholder="Add a delivery address…" onPlaceSelected={handleStopSelected} bias={depot} />
+                  <LocationSearch placeholder="Add an address…" onPlaceSelected={handleStopSelected} bias={depot} />
                   <StopTools stops={stops} defaults={defaults} setDefaults={setDefaults} onApplyAll={handleApplyAll} onQuickAdd={handleStopSelected} />
                   <StopList stops={stops} onRemove={handleRemoveStop} onUpdate={handleUpdateStop} />
                 </section>
 
                 <section className="mini">
-                  <h2 className="mini-title"><span className="step-num">3</span> Your fleet</h2>
+                  <h2 className="mini-title"><span className="step-num">3</span> Fleet</h2>
                   <div className="fleet-grid">
                     <label>
-                      <span>Capacity (items)</span>
+                      <span>Capacity</span>
                       <input type="number" min="1" value={vehicleCapacity} onChange={(e) => setVehicleCapacity(parseInt(e.target.value, 10) || 1)} />
                     </label>
                     <label>
@@ -240,7 +240,7 @@ export default function App() {
                       <input type="number" min="1" max="50" value={maxVehicles} onChange={(e) => setMaxVehicles(Math.min(50, Math.max(1, parseInt(e.target.value, 10) || 1)))} />
                     </label>
                     <label className="wide">
-                      <span>Working hours</span>
+                      <span>Hours</span>
                       <div className="time-range small">
                         <input type="time" value={shiftStart} onChange={(e) => setShiftStart(e.target.value)} />
                         <span>–</span>
@@ -254,18 +254,18 @@ export default function App() {
               <footer className="sidebar-footer">
                 {stops.length > 0 && (
                   <div className="footer-summary">
-                    {stops.length} stops · {totalDemand} items · {maxVehicles} vehicle(s) max
+                    {stops.length} stops · {totalDemand} items
                   </div>
                 )}
-                {!depot && <div className="footer-hint">⚠ First choose the starting point.</div>}
-                {depot && stops.length === 0 && <div className="footer-hint">⚠ Add at least one stop (tap a town).</div>}
-                {stops.length > 0 && !stopsComplete && <div className="footer-hint">⚠ Enter items and time slot for each stop.</div>}
+                {!depot && <div className="footer-hint">⚠ Choose the start.</div>}
+                {depot && stops.length === 0 && <div className="footer-hint">⚠ Add a stop.</div>}
+                {stops.length > 0 && !stopsComplete && <div className="footer-hint">⚠ Complete the stops.</div>}
                 {error && <div className="error-box">{error}</div>}
                 <button type="button" className="optimize-btn" onClick={handleOptimize} disabled={!canOptimize}>
                   {loading ? (
-                    <><span className="spinner sm" /> Optimizing…</>
+                    <><span className="spinner sm" /> Working…</>
                   ) : (
-                    <>⚡ Optimize the route</>
+                    <>⚡ Optimize</>
                   )}
                 </button>
               </footer>
