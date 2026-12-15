@@ -672,3 +672,68 @@ input[type="time"]:focus {
 .stepper button { width: 38px; border: 1px solid #d5dcff; background: #f3f5ff; color: #3b44c4; border-radius: 10px; font-size: 18px; font-weight: 700; cursor: pointer; }
 .chips.presets { margin-top: 6px; }
 .chips.presets .chip { padding: 4px 9px; font-size: 12px; }
+
+/* ── Interface simplifiée : tout tient à l'écran, sans défilement ── */
+.plan-view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 0 16px 8px; }
+.mini { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.mini-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 700; }
+.stops-section { flex: 1; min-height: 0; }
+.stops-section .stop-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; }
+.stop-item.compact { padding: 8px 10px; }
+.stop-row2 { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.stop-row2 .stepper { width: 112px; }
+.stop-row2 .stepper button { width: 30px; font-size: 16px; }
+.stop-row2 .unit { font-size: 12px; color: var(--muted); }
+.stop-row2 .time-range { margin-left: auto; }
+.scroll-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.scroll-row .chip { flex-shrink: 0; white-space: nowrap; }
+.stop-tools { margin: 0; gap: 8px; }
+.tools-label { margin-bottom: 4px; }
+details.bulk-bar { padding: 8px 12px; }
+details.bulk-bar summary { cursor: pointer; font-size: 12px; font-weight: 700; color: #3b44c4; list-style: none; }
+details.bulk-bar summary::before { content: "⚙ "; }
+details.bulk-bar[open] summary { margin-bottom: 8px; }
+.fleet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.fleet-grid label span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.fleet-grid input[type="number"] { width: 100%; }
+.fleet-grid .wide { grid-column: 1 / -1; }
+.footer-summary { text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.back-btn { align-self: flex-start; border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 9px 14px; font-weight: 700; color: var(--primary); cursor: pointer; margin-top: 4px; }
+.back-btn:hover { background: var(--primary-soft); }
+.optimize-btn { font-size: 17px; padding: 15px; }
+.app-header { padding: 12px 18px; }
+.app-header p { display: none; }
+
+/* Compactage : la liste d'arrêts garde toujours assez de place */
+.plan-view { overflow-y: auto; gap: 8px; }
+.mini { padding: 10px 12px; gap: 6px; }
+.mini-title { font-size: 14px; }
+.stops-section { min-height: 250px; }
+.quick-add .tools-label { display: none; }
+.stop-tools { gap: 6px; }
+.footer-summary { margin-bottom: 6px; }
+.sidebar-footer { padding: 8px 16px 12px; }
+.optimize-btn { padding: 13px; }
+
+/* Liste d'arrêts plus lisible */
+.stop-tools { display: contents; }
+.stops-section > .location-wrap, .stops-section > div:first-of-type { order: 0; }
+.quick-add { order: 1; }
+.stops-section .stop-list, .stops-section .empty-stops { order: 2; }
+.bulk-bar { order: 3; }
+.stops-section { min-height: 300px; }
+.scroll-row { scrollbar-width: none; padding-bottom: 0; }
+.scroll-row::-webkit-scrollbar { display: none; }
+.stop-row2 input[type="time"] { width: 86px; padding: 6px 4px; font-size: 13px; }
+.stop-row2 .stepper input { padding: 6px 2px; width: 44px; flex: none; }
+.stop-row2 .stepper { width: auto; }
+.stop-row2 .unit { display: none; }
+.stop-row2 { flex-wrap: nowrap; justify-content: space-between; }
+.stop-row2 .time-range { margin-left: 0; gap: 4px; }
+.stops-section .stop-list::before { content: "Items to deliver · Delivery time slot"; display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); padding: 0 2px 4px; }
+.fleet-grid .wide { display: flex; align-items: center; gap: 8px; }
+.fleet-grid .wide span:first-child { margin: 0; white-space: nowrap; }
+.fleet-grid .wide .time-range { flex: 1; }
+.stops-section .stop-list { overflow-x: hidden; }
+.stop-row2 input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+.stop-row2 input[type="time"] { width: 70px; text-align: center; }

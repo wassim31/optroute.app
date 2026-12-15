@@ -27,7 +27,7 @@ export default function App() {
   const [maxVehicles, setMaxVehicles] = useState(3);
   const [shiftStart, setShiftStart] = useState("08:00");
   const [shiftEnd, setShiftEnd] = useState("16:00");
-  const [showSettings, setShowSettings] = useState(false);
+  const [view, setView] = useState("plan");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -112,6 +112,8 @@ export default function App() {
   const isStopComplete = (s) =>
     parseInt(s.demand, 10) >= 1 && s.timeWindowStart && s.timeWindowEnd;
   const stopsComplete = stops.every(isStopComplete);
+  const totalDemand = stops.reduce((sum, s) => sum + (parseInt(s.demand, 10) || 0), 0);
+  const showResult = view === "result" && result;
   const canOptimize = depot && stops.length > 0 && stopsComplete && !loading;
 
   // As soon as a result arrives, scroll it into view so the user sees it.
@@ -157,6 +159,7 @@ export default function App() {
     try {
       const data = await optimize(requestBody);
       setResult(data);
+      setView("result");
       // On mobile, stay on the Plan tab so the result is visible right away.
       setActiveTab("plan");
     } catch (e) {
@@ -191,96 +194,83 @@ export default function App() {
             )}
           </header>
 
-          <div className="sidebar-scroll">
-            <section className="card">
-              <div className="card-head">
-                <span className="step-num">1</span>
-                <h2>Starting point</h2>
-              </div>
-              {depot ? (
-                <div className="chip">
-                  <span className="chip-icon">🏠</span>
-                  <span className="chip-text" title={depot.address}>{depot.address}</span>
-                  <button className="chip-clear" onClick={handleClearDepot} aria-label="Change starting point">×</button>
-                </div>
-              ) : (
-                <LocationSearch placeholder="Search your depot or warehouse…" onPlaceSelected={handleDepotSelected} />
-              )}
-            </section>
-
-            <section className="card">
-              <div className="card-head">
-                <span className="step-num">2</span>
-                <h2>Stops</h2>
-                {stops.length > 0 && <span className="count-badge">{stops.length}</span>}
-                {stops.length > 0 && (
-                  <button className="link-btn" onClick={handleClearStops}>Clear</button>
-                )}
-              </div>
-              <LocationSearch placeholder="Add a delivery stop…" onPlaceSelected={handleStopSelected} bias={depot} />
-              <StopTools stops={stops} defaults={defaults} setDefaults={setDefaults} onApplyAll={handleApplyAll} onQuickAdd={handleStopSelected} />
-              <StopList stops={stops} onRemove={handleRemoveStop} onUpdate={handleUpdateStop} />
-            </section>
-
-            <section className="card">
-              <button
-                type="button"
-                className="card-head as-toggle"
-                onClick={() => setShowSettings((s) => !s)}
-                aria-expanded={showSettings}
-              >
-                <span className="step-num">3</span>
-                <h2>Vehicle settings</h2>
-                <span className={`chevron ${showSettings ? "open" : ""}`}>⌄</span>
+          {showResult ? (
+            <div className="sidebar-scroll">
+              <button type="button" className="back-btn" onClick={() => setView("plan")}>
+                ← Edit my route
               </button>
-              {showSettings && (
-                <div className="settings-body">
-                  <label htmlFor="vehicleCapacity">Capacity</label>
-                  <input
-                    id="vehicleCapacity"
-                    type="number"
-                    min="1"
-                    value={vehicleCapacity}
-                    onChange={(e) => setVehicleCapacity(parseInt(e.target.value, 10) || 1)}
-                  />
+              <RoutePanel result={result} stops={stops} capacity={vehicleCapacity} onShowMap={() => setActiveTab("map")} />
+            </div>
+          ) : (
+            <>
+              <div className="plan-view">
+                <section className="mini">
+                  <h2 className="mini-title"><span className="step-num">1</span> Where does the vehicle start?</h2>
+                  {depot ? (
+                    <div className="chip">
+                      <span className="chip-icon">🏠</span>
+                      <span className="chip-text" title={depot.address}>{depot.address}</span>
+                      <button className="chip-clear" onClick={handleClearDepot} aria-label="Change the starting point">×</button>
+                    </div>
+                  ) : (
+                    <LocationSearch placeholder="Search your depot…" onPlaceSelected={handleDepotSelected} />
+                  )}
+                </section>
 
-                  <label htmlFor="maxVehicles">Vehicles available</label>
-                  <input
-                    id="maxVehicles"
-                    type="number"
-                    min="1"
-                    max="50"
-                    value={maxVehicles}
-                    onChange={(e) => setMaxVehicles(Math.min(50, Math.max(1, parseInt(e.target.value, 10) || 1)))}
-                  />
-                  <p className="field-hint">OptRoute uses as few vehicles as needed to deliver everything.</p>
+                <section className="mini stops-section">
+                  <h2 className="mini-title">
+                    <span className="step-num">2</span> Where to deliver?
+                    {stops.length > 0 && <span className="count-badge">{stops.length}</span>}
+                    {stops.length > 0 && <button className="link-btn" onClick={handleClearStops}>Clear all</button>}
+                  </h2>
+                  <LocationSearch placeholder="Add a delivery address…" onPlaceSelected={handleStopSelected} bias={depot} />
+                  <StopTools stops={stops} defaults={defaults} setDefaults={setDefaults} onApplyAll={handleApplyAll} onQuickAdd={handleStopSelected} />
+                  <StopList stops={stops} onRemove={handleRemoveStop} onUpdate={handleUpdateStop} />
+                </section>
 
-                  <label htmlFor="shift">Working hours</label>
-                  <div className="time-range" id="shift">
-                    <input type="time" value={shiftStart} onChange={(e) => setShiftStart(e.target.value)} />
-                    <span>–</span>
-                    <input type="time" value={shiftEnd} onChange={(e) => setShiftEnd(e.target.value)} />
+                <section className="mini">
+                  <h2 className="mini-title"><span className="step-num">3</span> Your fleet</h2>
+                  <div className="fleet-grid">
+                    <label>
+                      <span>Capacity (items)</span>
+                      <input type="number" min="1" value={vehicleCapacity} onChange={(e) => setVehicleCapacity(parseInt(e.target.value, 10) || 1)} />
+                    </label>
+                    <label>
+                      <span>Vehicles</span>
+                      <input type="number" min="1" max="50" value={maxVehicles} onChange={(e) => setMaxVehicles(Math.min(50, Math.max(1, parseInt(e.target.value, 10) || 1)))} />
+                    </label>
+                    <label className="wide">
+                      <span>Working hours</span>
+                      <div className="time-range small">
+                        <input type="time" value={shiftStart} onChange={(e) => setShiftStart(e.target.value)} />
+                        <span>–</span>
+                        <input type="time" value={shiftEnd} onChange={(e) => setShiftEnd(e.target.value)} />
+                      </div>
+                    </label>
                   </div>
-                </div>
-              )}
-            </section>
+                </section>
+              </div>
 
-            <RoutePanel result={result} stops={stops} capacity={vehicleCapacity} onShowMap={() => setActiveTab("map")} />
-          </div>
-
-          <footer className="sidebar-footer">
-            {stops.length > 0 && !stopsComplete && (
-              <div className="footer-hint">⚠ Set the number of products and a delivery time for every stop.</div>
-            )}
-            {error && <div className="error-box">{error}</div>}
-            <button type="button" className="optimize-btn" onClick={handleOptimize} disabled={!canOptimize}>
-              {loading ? (
-                <><span className="spinner sm" /> Optimizing…</>
-              ) : (
-                <>⚡ Optimize route</>
-              )}
-            </button>
-          </footer>
+              <footer className="sidebar-footer">
+                {stops.length > 0 && (
+                  <div className="footer-summary">
+                    {stops.length} stops · {totalDemand} items · {maxVehicles} vehicle(s) max
+                  </div>
+                )}
+                {!depot && <div className="footer-hint">⚠ First choose the starting point.</div>}
+                {depot && stops.length === 0 && <div className="footer-hint">⚠ Add at least one stop (tap a town).</div>}
+                {stops.length > 0 && !stopsComplete && <div className="footer-hint">⚠ Enter items and time slot for each stop.</div>}
+                {error && <div className="error-box">{error}</div>}
+                <button type="button" className="optimize-btn" onClick={handleOptimize} disabled={!canOptimize}>
+                  {loading ? (
+                    <><span className="spinner sm" /> Optimizing…</>
+                  ) : (
+                    <>⚡ Optimize the route</>
+                  )}
+                </button>
+              </footer>
+            </>
+          )}
         </aside>
 
         <div id="map">
