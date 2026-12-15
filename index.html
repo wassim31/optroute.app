@@ -197,7 +197,7 @@
 <section class="hero"><div class="wrap">
   <div class="flow"><div class="ib"><svg class="i"><use href="#pin"/></svg></div><span class="ar">→</span><div class="ib"><svg class="i"><use href="#cpu"/></svg></div><span class="ar">→</span><div class="ib"><svg class="i"><use href="#map"/></svg></div></div>
   <h1>Vos adresses.<br>Le <span class="hl">meilleur ordre</span>.</h1>
-  <p class="sub">Moins de camions · Moins de kilomètres · Moins de carburant</p>
+  <p class="sub">Moins de véhicules · Moins de kilomètres · Moins de carburant</p>
   <a class="btn" href="#essayer">Essayer maintenant ↓</a>
   <div class="mini">
     <svg id="heroMap" class="map" viewBox="0 0 400 300"></svg>
@@ -206,10 +206,10 @@
 </div></section>
 
 <!-- VÉHICULES -->
-<section id="camions"><div class="wrap">
+<section id="vehicules"><div class="wrap">
   <div class="tagline">Notre force n°1</div>
-  <h2>Le bon nombre de camions</h2>
-  <p class="sub">Combien de camions faut-il vraiment pour vos livraisons ?</p>
+  <h2>Le bon nombre de véhicules</h2>
+  <p class="sub">Combien de véhicules faut-il vraiment pour vos livraisons ?</p>
   <input type="range" id="vdel" min="10" max="60" step="2" value="40" aria-label="Livraisons par jour" style="margin-top:20px" />
   <div class="vlabel"><span id="vnD">40</span> livraisons par jour</div>
   <div class="fleet reveal">
@@ -217,7 +217,7 @@
     <div class="fcol good"><div class="ft">Avec OptRoute</div><div class="trucks" id="vtG"></div><div class="fn" id="vcG">—</div></div>
   </div>
   <div class="vbadge" id="vS">—</div>
-  <p class="hint" style="max-width:640px;margin:18px auto 0">Chaque camion en moins, c'est aussi un chauffeur et un entretien en moins. Hypothèse : 10 livraisons par camion ; à la main, les camions partent remplis à 70 %.</p>
+  <p class="hint" style="max-width:640px;margin:18px auto 0">Chaque véhicule en moins, c'est aussi un chauffeur et un entretien en moins. Hypothèse : 10 livraisons par véhicule ; à la main, les véhicules partent remplis à 70 %.</p>
 </div></section>
 
 <!-- DEMO -->
@@ -239,7 +239,7 @@
       <p class="hint">Cliquez sur une commune pour l'ajouter ou la retirer (12 max). D = dépôt à Oran.</p>
     </div>
     <div class="stats">
-      <div class="seg" id="dseg" style="justify-self:center"><button data-t="s">Petit camion</button><button data-t="m" class="on">Camion moyen</button><button data-t="g">Gros camion</button></div>
+      <div class="seg" id="dseg" style="justify-self:center"><button data-t="s">Petit véhicule</button><button data-t="m" class="on">Véhicule moyen</button><button data-t="g">Gros véhicule</button></div>
       <div class="cmp-card"><div class="lbl"><svg class="i"><use href="#route"/></svg>Distance</div>
         <div class="bar bad"><span>À la main</span><i><b id="kmBadBar"></b></i><em id="kmBad">—</em></div>
         <div class="bar good"><span>OptRoute</span><i><b id="kmGoodBar"></b></i><em id="kmGood">—</em></div>
@@ -252,8 +252,8 @@
         <div class="bar bad"><span>À la main</span><i><b id="fBadBar"></b></i><em id="fBad">—</em></div>
         <div class="bar good"><span>OptRoute</span><i><b id="fGoodBar"></b></i><em id="fGood">—</em></div>
         <div class="delta" id="fDelta">—</div></div>
-      <div class="stat save"><div class="lbl"><svg class="i"><use href="#gain"/></svg>Économie carburant d'un camion, sur 26 jours</div><div class="val" id="sMonth">—</div><div class="hint" style="margin:2px 0 0" id="sMonthSub"></div></div>
-      <p class="hint" style="margin:0">Distances et durées routières réelles entre les communes d'Oran (données © contributeurs OpenStreetMap, calcul OSRM). Positions sur la carte approximatives. Carburant : 15, 25 ou 35 L/100 km selon le camion, gasoil à 31 DA/L.</p>
+      <div class="stat save"><div class="lbl"><svg class="i"><use href="#gain"/></svg>Économie carburant d'un véhicule, sur 26 jours</div><div class="val" id="sMonth">—</div><div class="hint" style="margin:2px 0 0" id="sMonthSub"></div></div>
+      <p class="hint" style="margin:0">Distances et durées routières réelles entre les communes d'Oran (données © contributeurs OpenStreetMap, calcul OSRM). Positions sur la carte approximatives. Carburant : 15, 25 ou 35 L/100 km selon le véhicule, gasoil à 31 DA/L.</p>
     </div>
   </div>
 </div></section>
@@ -288,7 +288,7 @@
   <div class="chips">
     <span class="chip"><svg class="i"><use href="#road"/></svg>Vraies routes</span>
     <span class="chip"><svg class="i"><use href="#clock"/></svg>Créneaux horaires</span>
-    <span class="chip"><svg class="i"><use href="#box"/></svg>Capacité du camion</span>
+    <span class="chip"><svg class="i"><use href="#box"/></svg>Capacité du véhicule</span>
     <span class="chip"><svg class="i"><use href="#users"/></svg>Temps chez le client</span>
     <span class="chip"><svg class="i"><use href="#cal"/></svg>Horaires du chauffeur</span>
     <span class="chip"><svg class="i"><use href="#pin"/></svg>Heure d'arrivée</span>
@@ -298,12 +298,12 @@
 <!-- ROI -->
 <section class="alt" id="economie"><div class="wrap reveal">
   <h2>Combien ça fait économiser ?</h2>
-  <p class="sub">Combien de camions avez-vous aujourd'hui ?</p>
-  <input type="range" id="nVeh" min="1" max="10" value="5" aria-label="Nombre de camions" style="margin-top:16px" />
-  <div class="vlabel"><span id="vVal">5</span> camions</div>
-  <div class="seg" id="gseg" style="margin-top:14px"><button data-t="s">Petit camion</button><button data-t="m" class="on">Camion moyen</button><button data-t="g">Gros camion</button></div>
+  <p class="sub">Combien de véhicules avez-vous aujourd'hui ?</p>
+  <input type="range" id="nVeh" min="1" max="10" value="5" aria-label="Nombre de véhicules" style="margin-top:16px" />
+  <div class="vlabel"><span id="vVal">5</span> véhicules</div>
+  <div class="seg" id="gseg" style="margin-top:14px"><button data-t="s">Petit véhicule</button><button data-t="m" class="on">Véhicule moyen</button><button data-t="g">Gros véhicule</button></div>
   <div class="roi">
-    <div class="rb save" style="max-width:none;padding:28px 48px"><div class="hd"><svg class="i"><use href="#gain"/></svg>Économie estimée</div><div class="n" id="rSave" style="font-size:clamp(44px,8vw,76px)">—</div><small>par mois, camions et carburant en moins</small></div>
+    <div class="rb save" style="max-width:none;padding:28px 48px"><div class="hd"><svg class="i"><use href="#gain"/></svg>Économie estimée</div><div class="n" id="rSave" style="font-size:clamp(44px,8vw,76px)">—</div><small>par mois, véhicules et carburant en moins</small></div>
   </div>
   <p class="foot" id="gnote">—</p>
 </div></section>
@@ -452,26 +452,26 @@ const COMMUNES=[['Es Senia',-0.632,35.645],['Hassi Ammar',-0.585,35.655],['Hassi
   }
   sl.oninput=why;why();
 
-  /* camions : combien en faut-il ? */
+  /* véhicules : combien en faut-il ? */
   const ficons=n=>'<svg class="i"><use href="#truck"/></svg>'.repeat(n),vd=document.getElementById('vdel');
   function trucks(){
     const n=+vd.value,bad=Math.ceil(n/7),good=Math.ceil(n/10),d=bad-good;
     document.getElementById('vnD').textContent=n;
     document.getElementById('vtB').innerHTML=ficons(bad);document.getElementById('vtG').innerHTML=ficons(good);
     document.getElementById('vcB').textContent=bad;document.getElementById('vcG').textContent=good;
-    document.getElementById('vS').textContent=d>0?d+' camion'+(d>1?'s':'')+' en moins':'Déjà optimal à ce volume';
+    document.getElementById('vS').textContent=d>0?d+' véhicule'+(d>1?'s':'')+' en moins':'Déjà optimal à ce volume';
   }
   vd.oninput=trucks;trucks();
 
-  /* gain : camions évités + carburant en moins sur les camions restants */
-  const TRUCK_DAY={s:930,m:1550,g:2170},TNAME={s:'petit camion',m:'camion moyen',g:'gros camion'},FUEL_CUT=0.4,KEEP=0.7;   // DA/jour pour 200 km ; −40 % de carburant ; 30 % de camions en moins
+  /* gain : véhicules évités + carburant en moins sur les véhicules restants */
+  const TRUCK_DAY={s:930,m:1550,g:2170},TNAME={s:'petit véhicule',m:'véhicule moyen',g:'gros véhicule'},FUEL_CUT=0.4,KEEP=0.7;   // DA/jour pour 200 km ; −40 % de carburant ; 30 % de véhicules en moins
   let gt='m';const vs=document.getElementById('nVeh'),gf=x=>Math.round(x).toLocaleString('fr-FR')+' DA';
   const gcalc=(n,t)=>{const o=Math.max(1,Math.round(n*KEEP)),c=TRUCK_DAY[t],day=(n-o)*c+o*c*FUEL_CUT;return{o,saving:day*26};};
   function roi(){
     const n=+vs.value,r=gcalc(n,gt);
     document.getElementById('vVal').textContent=n;
     document.getElementById('rSave').textContent=gf(r.saving);
-    document.getElementById('gnote').textContent='Économie : '+((n-r.o)>0?(n-r.o)+' camion'+((n-r.o)>1?'s':'')+' en moins ('+TNAME[gt]+', 200 km par jour) + ':'')+Math.round(FUEL_CUT*100)+' % de carburant en moins sur '+((n-r.o)>0?'les '+r.o+' autres':'votre camion')+', 26 jours par mois. Sans compter chauffeurs, entretien et heures gagnées. Estimation.';
+    document.getElementById('gnote').textContent='Économie : '+((n-r.o)>0?(n-r.o)+' véhicule'+((n-r.o)>1?'s':'')+' en moins ('+TNAME[gt]+', 200 km par jour) + ':'')+Math.round(FUEL_CUT*100)+' % de carburant en moins sur '+((n-r.o)>0?'les '+r.o+' autres':'votre véhicule')+', 26 jours par mois. Sans compter chauffeurs, entretien et heures gagnées. Estimation.';
   }
   vs.oninput=roi;
   document.querySelectorAll('#gseg button').forEach(b=>b.onclick=()=>{gt=b.dataset.t;document.querySelectorAll('#gseg button').forEach(x=>x.classList.toggle('on',x===b));roi();});
