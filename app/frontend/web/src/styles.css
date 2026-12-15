@@ -653,3 +653,22 @@ input[type="time"]:focus {
 @keyframes results-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 .fleet-reason { padding: 10px 14px; border-radius: 12px; background: #eef2ff; border: 1px solid #d5dcff; color: #2b3280; font-size: 13px; font-weight: 600; line-height: 1.4; }
+
+/* Saisie simplifiée */
+.stop-tools { display: flex; flex-direction: column; gap: 12px; margin: 10px 0; }
+.tools-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #6b7280; margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid #d5dcff; background: #f3f5ff; color: #3b44c4; border-radius: 999px; padding: 6px 11px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.chip:hover { background: #e6eaff; }
+.chip.solid { background: #5b5ff5; border-color: #5b5ff5; color: #fff; }
+.chip.solid:disabled { opacity: .5; cursor: default; }
+.bulk-bar { padding: 12px; border-radius: 14px; background: #f7f8fc; border: 1px dashed #c9cfe6; }
+.bulk-row { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: end; }
+.bulk-row label span { display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+.bulk-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.bulk-actions small { color: #6b7280; font-size: 12px; }
+.stepper { display: flex; align-items: stretch; gap: 6px; }
+.stepper input { text-align: center; flex: 1; min-width: 0; }
+.stepper button { width: 38px; border: 1px solid #d5dcff; background: #f3f5ff; color: #3b44c4; border-radius: 10px; font-size: 18px; font-weight: 700; cursor: pointer; }
+.chips.presets { margin-top: 6px; }
+.chips.presets .chip { padding: 4px 9px; font-size: 12px; }

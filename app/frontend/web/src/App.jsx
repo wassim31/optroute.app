@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { APIProvider } from "@vis.gl/react-google-maps";
 import MapView from "./components/MapView.jsx";
 import LocationSearch from "./components/LocationSearch.jsx";
+import StopTools from "./components/StopTools.jsx";
 import StopList from "./components/StopList.jsx";
 import RoutePanel from "./components/RoutePanel.jsx";
 import { getConfig, optimize } from "./lib/api.js";
@@ -30,6 +31,8 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Valeurs appliquées automatiquement à chaque nouvel arrêt.
+  const [defaults, setDefaults] = useState({ demand: "30", start: "09:00", end: "15:00" });
   const [nextStopNum, setNextStopNum] = useState(5);
   const [activeTab, setActiveTab] = useState("plan");
   const [installPrompt, setInstallPrompt] = useState(null);
@@ -77,13 +80,18 @@ export default function App() {
     (place) => {
       setStops((prev) => [
         ...prev,
-        { id: `S${nextStopNum}`, ...place, demand: "", timeWindowStart: "", timeWindowEnd: "" },
+        { id: `S${nextStopNum}`, ...place, demand: defaults.demand, timeWindowStart: defaults.start, timeWindowEnd: defaults.end },
       ]);
       setNextStopNum((n) => n + 1);
       setResult(null);
     },
-    [nextStopNum]
+    [nextStopNum, defaults]
   );
+
+  const handleApplyAll = () => {
+    setStops((prev) => prev.map((s) => ({ ...s, demand: defaults.demand, timeWindowStart: defaults.start, timeWindowEnd: defaults.end })));
+    setResult(null);
+  };
 
   const handleRemoveStop = useCallback((id) => {
     setStops((prev) => prev.filter((s) => s.id !== id));
@@ -210,6 +218,7 @@ export default function App() {
                 )}
               </div>
               <LocationSearch placeholder="Add a delivery stop…" onPlaceSelected={handleStopSelected} bias={depot} />
+              <StopTools stops={stops} defaults={defaults} setDefaults={setDefaults} onApplyAll={handleApplyAll} onQuickAdd={handleStopSelected} />
               <StopList stops={stops} onRemove={handleRemoveStop} onUpdate={handleUpdateStop} />
             </section>
 

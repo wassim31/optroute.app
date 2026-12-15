@@ -1,3 +1,5 @@
+const PRESETS = [["Morning", "08:00", "12:00"], ["Afternoon", "13:00", "17:00"], ["All day", "08:00", "17:00"]];
+
 export default function StopList({ stops, onRemove, onUpdate }) {
   if (stops.length === 0) {
     return (
@@ -34,13 +36,17 @@ export default function StopList({ stops, onRemove, onUpdate }) {
             <div className="stop-fields">
               <div className="field">
                 <label>Number of products needed <span className="req">*</span></label>
-                <input
-                  type="number"
-                  min="1"
-                  placeholder="e.g. 5"
-                  value={stop.demand}
-                  onChange={(e) => onUpdate(stop.id, { demand: e.target.value })}
-                />
+                <div className="stepper">
+                  <button type="button" aria-label="Less" onClick={() => onUpdate(stop.id, { demand: String(Math.max(1, (parseInt(stop.demand, 10) || 1) - 5)) })}>−</button>
+                  <input
+                    type="number"
+                    min="1"
+                    placeholder="ex. 5"
+                    value={stop.demand}
+                    onChange={(e) => onUpdate(stop.id, { demand: e.target.value })}
+                  />
+                  <button type="button" aria-label="More" onClick={() => onUpdate(stop.id, { demand: String((parseInt(stop.demand, 10) || 0) + 5) })}>+</button>
+                </div>
               </div>
               <div className="field">
                 <label>Delivery time <span className="req">*</span></label>
@@ -58,6 +64,11 @@ export default function StopList({ stops, onRemove, onUpdate }) {
                     onChange={(e) => onUpdate(stop.id, { timeWindowEnd: e.target.value })}
                     aria-label="Deliver before"
                   />
+                </div>
+                <div className="chips presets">
+                  {PRESETS.map(([label, a, b]) => (
+                    <button type="button" key={label} className="chip" onClick={() => onUpdate(stop.id, { timeWindowStart: a, timeWindowEnd: b })}>{label}</button>
+                  ))}
                 </div>
               </div>
             </div>
