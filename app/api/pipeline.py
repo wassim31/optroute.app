@@ -46,7 +46,8 @@ def run_optimize_pipeline(
         )
         for stop in request.stops
     ]
-    vrp_vehicles = [Vehicle(id=request.vehicle.id, capacity=request.vehicle.capacity, shift=tuple(request.vehicle.shift))]
+    fleet = request.fleet()
+    vrp_vehicles = [Vehicle(id=v.id, capacity=v.capacity, shift=tuple(v.shift)) for v in fleet]
 
     solver = vrp_solver_factory(time_matrix, distance_matrix, vrp_stops, vrp_vehicles)
     solution = solver.solve()
@@ -84,4 +85,4 @@ def run_optimize_pipeline(
             )
         )
 
-    return OptimizeResponse(routes=routes_out)
+    return OptimizeResponse(routes=routes_out, vehicles_used=solution.vehicles_used, vehicles_available=len(fleet))

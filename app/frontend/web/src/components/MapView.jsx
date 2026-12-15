@@ -90,26 +90,31 @@ function buildStopInfo(result) {
 // the route.
 function RouteLegend({ result, stops }) {
   if (!result || result.routes.length === 0) return null;
-  const route = result.routes[0];
-  if (!route || route.stops.length === 0) return null;
+  const routes = result.routes.filter((route) => route.stops.length > 0);
+  if (routes.length === 0) return null;
 
   const nameById = Object.fromEntries(stops.map((s) => [s.id, s.address?.split(",")[0] ?? s.id]));
 
   return (
     <div className="route-legend">
-      {route.stops.map((stopId, i) => {
-        const color = COLORS[i % COLORS.length];
+      {routes.map((route, routeIndex) => (
+        <div key={route.vehicle_id}>
+          {routes.length > 1 && <div className="route-legend-vehicle">Vehicle {routeIndex + 1}</div>}
+          {route.stops.map((stopId, i) => {
+            const color = COLORS[i % COLORS.length];
 
-        return (
-          <div className="route-legend-row" key={stopId}>
-            <span className="route-legend-swatch" style={{ background: color }} />
-            <span className="route-legend-label">
-              <strong>Step {i + 1}</strong>
-              <span className="route-legend-order">{nameById[stopId] ?? stopId}</span>
-            </span>
-          </div>
-        );
-      })}
+            return (
+              <div className="route-legend-row" key={stopId}>
+                <span className="route-legend-swatch" style={{ background: color }} />
+                <span className="route-legend-label">
+                  <strong>Step {i + 1}</strong>
+                  <span className="route-legend-order">{nameById[stopId] ?? stopId}</span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }

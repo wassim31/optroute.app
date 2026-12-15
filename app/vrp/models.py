@@ -46,3 +46,4 @@ class VRPSolution:
     total_distance: float
     total_duration: int
     vehicles_used: int
+    vehicles_available: int = 0

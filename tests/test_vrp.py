@@ -109,3 +109,40 @@ def test_minimizes_combined_distance_and_time():
 
     visited_order = [int(rs.stop_id[1:]) for rs in solution.routes[0].stops]
     assert tour_cost(visited_order) == best_cost
+
+
+def test_uses_fewest_vehicles_when_one_is_enough():
+    stops = _stops(demand=10)  # total demand 80
+    vehicles = [Vehicle(id=f"v{i}", capacity=100, shift=(0, 300)) for i in range(1, 5)]
+
+    solution = VRPSolver(TIME_MATRIX, TIME_MATRIX, stops, vehicles, time_limit_seconds=5).solve()
+
+    assert solution.vehicles_used == 1
+    assert solution.vehicles_available == 4
+    assert {rs.stop_id for rs in solution.routes[0].stops} == {s.id for s in stops}
+
+
+def test_adds_vehicles_only_as_needed_by_capacity():
+    # Total demand 80, each vehicle carries 30 -> at least 3 vehicles are needed.
+    stops = _stops(demand=10)
+    vehicles = [Vehicle(id=f"v{i}", capacity=30, shift=(0, 300)) for i in range(1, 7)]
+
+    solution = VRPSolver(TIME_MATRIX, TIME_MATRIX, stops, vehicles, time_limit_seconds=5).solve()
+
+    assert solution.vehicles_used == 3
+    visited = [rs.stop_id for route in solution.routes for rs in route.stops]
+    assert sorted(visited) == sorted(s.id for s in stops)
+    for route in solution.routes:
+        assert len(route.stops) * 10 <= 30
+
+
+def test_adds_vehicles_when_one_shift_is_too_short():
+    # One vehicle needs far more than 60 minutes for all stops, so the fleet must split.
+    stops = _stops()
+    vehicles = [Vehicle(id=f"v{i}", capacity=100, shift=(0, 60)) for i in range(1, 6)]
+
+    solution = VRPSolver(TIME_MATRIX, TIME_MATRIX, stops, vehicles, time_limit_seconds=5).solve()
+
+    assert solution.vehicles_used >= 2
+    for route in solution.routes:
+        assert route.duration <= 60

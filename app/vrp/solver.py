@@ -1,9 +1,15 @@
-"""OR-Tools VRP solver for a single vehicle.
+"""OR-Tools VRP solver for a fleet of one or more vehicles.
 
-Goal: visit all stops with one vehicle, respecting each stop's time window
-and the vehicle's capacity and shift, while minimizing total distance + total
-travel time (the travel-time matrix is expected to reflect real-time traffic,
-so this also favors routes that avoid current congestion).
+Goal: visit all stops, respecting each stop's time window and each vehicle's
+capacity and shift, while (1) using as few vehicles as possible and then
+(2) minimizing total distance + total travel time (the travel-time matrix is
+expected to reflect real-time traffic, so this also favors routes that avoid
+current congestion).
+
+Vehicle-count minimization is lexicographic: using one more vehicle is always
+considered worse than any saving in distance/time, so the solver only brings
+out an extra vehicle when capacity, time windows or shifts make it necessary.
+Pass `minimize_vehicles=False` to optimize distance/time only.
 
 Time windows are always hard constraints: if a stop's window can't be
 reached, `solve()` raises.
@@ -26,6 +32,7 @@ class VRPSolver:
         stops: List[Stop],
         vehicles: List[Vehicle],
         time_limit_seconds: int = 10,
+        minimize_vehicles: bool = True,
     ):
         """time_matrix is travel time in seconds, distance_matrix is travel
         distance in meters. Both are (1 + len(stops)) x (1 + len(stops)),
@@ -35,6 +42,7 @@ class VRPSolver:
         self._stops = stops
         self._vehicles = vehicles
         self._time_limit_seconds = time_limit_seconds
+        self._minimize_vehicles = minimize_vehicles
 
     def solve(self) -> VRPSolution:
         num_nodes = len(self._time_matrix)
@@ -50,6 +58,8 @@ class VRPSolver:
         distance_transit_index = self._register_distance_callback(routing, manager)
 
         self._configure_cost(routing, manager, service_times)
+        if self._minimize_vehicles and len(self._vehicles) > 1:
+            routing.SetFixedCostOfAllVehicles(self._vehicle_fixed_cost(service_times))
 
         max_shift_end = max(v.shift[1] for v in self._vehicles)
         routing.AddDimension(time_transit_index, max_shift_end, max_shift_end, False, "Time")
@@ -94,6 +104,18 @@ class VRPSolver:
             raise RuntimeError("No feasible VRP solution found")
 
         return self._build_solution(manager, routing, solution, time_dimension, distance_dimension)
+
+    def _vehicle_fixed_cost(self, service_times) -> int:
+        """A fixed cost per vehicle used that is larger than any possible total
+        distance+time cost of a solution, so the number of vehicles dominates."""
+        n = len(self._time_matrix)
+        worst_tour = 0
+        for i in range(n):
+            worst_tour += max(
+                int(round(self._distance_matrix[i][j])) + int(round(self._time_matrix[i][j])) + service_times[i]
+                for j in range(n)
+            )
+        return 2 * worst_tour + 1
 
     def _configure_cost(self, routing, manager, service_times):
         def cost_callback(from_index, to_index):
@@ -166,4 +188,5 @@ class VRPSolver:
             total_distance=total_distance,
             total_duration=total_duration,
             vehicles_used=vehicles_used,
+            vehicles_available=len(self._vehicles),
         )

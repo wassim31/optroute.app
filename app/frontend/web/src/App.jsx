@@ -14,6 +14,7 @@ export default function App() {
   const [depot, setDepot] = useState(null);
   const [stops, setStops] = useState([]);
   const [vehicleCapacity, setVehicleCapacity] = useState(20);
+  const [maxVehicles, setMaxVehicles] = useState(1);
   const [shiftStart, setShiftStart] = useState("08:00");
   const [shiftEnd, setShiftEnd] = useState("16:00");
   const [showSettings, setShowSettings] = useState(false);
@@ -122,6 +123,8 @@ export default function App() {
         return { id: s.id, lat: s.lat, lon: s.lon, demand: parseInt(s.demand, 10), time_window };
       }),
       vehicle: { id: "v1", capacity: vehicleCapacity, shift },
+      // OptRoute uses as few of these vehicles as the capacity and time constraints allow.
+      max_vehicles: maxVehicles,
     };
 
     setLoading(true);
@@ -212,6 +215,17 @@ export default function App() {
                     value={vehicleCapacity}
                     onChange={(e) => setVehicleCapacity(parseInt(e.target.value, 10) || 1)}
                   />
+
+                  <label htmlFor="maxVehicles">Vehicles available</label>
+                  <input
+                    id="maxVehicles"
+                    type="number"
+                    min="1"
+                    max="50"
+                    value={maxVehicles}
+                    onChange={(e) => setMaxVehicles(Math.min(50, Math.max(1, parseInt(e.target.value, 10) || 1)))}
+                  />
+                  <p className="field-hint">OptRoute uses as few vehicles as needed to deliver everything.</p>
 
                   <label htmlFor="shift">Working hours</label>
                   <div className="time-range" id="shift">

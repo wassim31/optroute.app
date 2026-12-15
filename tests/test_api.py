@@ -181,3 +181,69 @@ def test_validate_addresses_endpoint():
     assert invalid_by_status["Unknown Place"] == "INVALID_ADDRESS"
     assert invalid_by_status[""] == "EMPTY_ADDRESS"
     assert invalid_by_status["Ab"] == "TOO_SHORT"
+
+
+def test_optimize_fleet_uses_as_few_vehicles_as_needed():
+    client = _make_client()
+    payload = {
+        "depot": {"lat": 0.0, "lon": 0.0},
+        "stops": [
+            {"id": "A", "lat": 0.0, "lon": 1.0, "demand": 10, "time_window": [0, 100000]},
+            {"id": "B", "lat": 1.0, "lon": 1.0, "demand": 10, "time_window": [0, 100000]},
+        ],
+        "vehicle": {"id": "van", "capacity": 100, "shift": [0, 100000]},
+        "max_vehicles": 4,
+    }
+
+    body = client.post("/optimize", json=payload).json()
+
+    assert body["vehicles_available"] == 4
+    assert body["vehicles_used"] == 1
+    assert len(body["routes"]) == 1
+    assert body["routes"][0]["vehicle_id"].startswith("van-")
+
+
+def test_optimize_fleet_splits_when_capacity_requires():
+    client = _make_client()
+    payload = {
+        "depot": {"lat": 0.0, "lon": 0.0},
+        "stops": [
+            {"id": "A", "lat": 0.0, "lon": 1.0, "demand": 10, "time_window": [0, 100000]},
+            {"id": "B", "lat": 1.0, "lon": 1.0, "demand": 10, "time_window": [0, 100000]},
+        ],
+        "vehicles": [
+            {"id": "small-1", "capacity": 10, "shift": [0, 100000]},
+            {"id": "small-2", "capacity": 10, "shift": [0, 100000]},
+            {"id": "small-3", "capacity": 10, "shift": [0, 100000]},
+        ],
+    }
+
+    body = client.post("/optimize", json=payload).json()
+
+    assert body["vehicles_used"] == 2
+    assert body["vehicles_available"] == 3
+    assert sorted(s for r in body["routes"] for s in r["stops"]) == ["A", "B"]
+
+
+def test_optimize_single_vehicle_response_reports_counts():
+    client = _make_client()
+    payload = {
+        "depot": {"lat": 0.0, "lon": 0.0},
+        "stops": [{"id": "A", "lat": 0.0, "lon": 1.0, "time_window": [0, 3600]}],
+        "vehicle": {"id": "v1", "capacity": 10, "shift": [0, 3600]},
+    }
+
+    body = client.post("/optimize", json=payload).json()
+
+    assert body["vehicles_used"] == 1 and body["vehicles_available"] == 1
+
+
+def test_optimize_rejects_duplicate_vehicle_ids():
+    client = _make_client()
+    payload = {
+        "depot": {"lat": 0.0, "lon": 0.0},
+        "stops": [{"id": "A", "lat": 0.0, "lon": 1.0}],
+        "vehicles": [{"id": "x", "capacity": 10}, {"id": "x", "capacity": 10}],
+    }
+
+    assert client.post("/optimize", json=payload).status_code == 422

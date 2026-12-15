@@ -14,14 +14,27 @@ export default function RoutePanel({ result, stops }) {
 
   return (
     <div className="results">
-      {result.routes.map((route) => {
+      {result.vehicles_available > 1 && (
+        <div className="fleet-summary">
+          <span className="fleet-count">{result.vehicles_used}</span>
+          <span className="fleet-text">
+            of {result.vehicles_available} vehicles needed
+            {result.vehicles_available > result.vehicles_used
+              ? ` — ${result.vehicles_available - result.vehicles_used} stay at the depot`
+              : ""}
+          </span>
+        </div>
+      )}
+      {result.routes.map((route, routeIndex) => {
         const etaByStop = {};
         for (const eta of route.stop_etas) etaByStop[eta.stop_id] = eta;
         const km = (route.distance / 1000).toFixed(1);
 
         return (
           <div className="result-card" key={route.vehicle_id}>
-            <h3 className="result-title">✓ Optimized route</h3>
+            <h3 className="result-title">
+              ✓ Optimized route{result.routes.length > 1 ? ` — Vehicle ${routeIndex + 1}` : ""}
+            </h3>
 
             <div className="result-metrics">
               <div className="metric">
