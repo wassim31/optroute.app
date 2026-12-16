@@ -1,24 +1,25 @@
-async function postJson(url, body) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json();
+async function request(url, options) {
+  const res = await fetch(url, options);
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* corps vide */
+  }
   if (!res.ok) {
     const error = new Error("Request failed");
+    error.status = res.status;
     error.data = data;
     throw error;
   }
   return data;
 }
 
-export async function getConfig() {
-  const res = await fetch("/config");
-  if (!res.ok) throw new Error("Failed to load /config");
-  return res.json();
-}
+const postJson = (url, body) =>
+  request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-export function optimize(requestBody) {
-  return postJson("/optimize", requestBody);
-}
+export const getMe = () => request("/auth/me");
+export const login = (email, password) => postJson("/auth/login", { email, password });
+export const logout = () => request("/auth/logout", { method: "POST" });
+export const getConfig = () => request("/config");
+export const optimize = (requestBody) => postJson("/optimize", requestBody);

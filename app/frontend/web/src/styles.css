@@ -813,3 +813,12 @@ details.bulk-bar[open] summary { margin-bottom: 8px; }
 
 .add-toggle { padding: 14px; border: 2px dashed var(--primary-2); border-radius: 14px; background: #fff; color: var(--primary); font-size: 15px; font-weight: 800; cursor: pointer; }
 .add-toggle:hover { background: var(--primary-soft); }
+
+/* Connexion */
+.login-page { min-height: 100dvh; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 16px; }
+.login-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-lg); padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.login-card h1 { margin: 0; font-size: 28px; }
+.login-sub { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
+.login-card label span { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+.login-card input { width: 100%; padding: 13px; font-size: 16px; border: 2px solid var(--border); border-radius: 12px; }
+.login-card input:focus { outline: none; border-color: var(--primary); }

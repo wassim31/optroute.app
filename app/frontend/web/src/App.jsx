@@ -8,7 +8,8 @@ import StopCards from "./components/StopCards.jsx";
 import T from "./lib/text.js";
 import { norm, COUNTRY } from "./lib/communes.js";
 import RoutePanel from "./components/RoutePanel.jsx";
-import { getConfig, optimize } from "./lib/api.js";
+import Login from "./components/Login.jsx";
+import { getConfig, getMe, logout, optimize } from "./lib/api.js";
 import { timeToSeconds } from "./lib/time.js";
 
 // Default values: depot in Es Senia and 4 stops around Oran (approximate coordinates).
@@ -42,11 +43,35 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("plan");
   const [installPrompt, setInstallPrompt] = useState(null);
 
-  useEffect(() => {
-    getConfig()
-      .then(setConfig)
-      .catch((e) => setError(`Failed to load config: ${e.message}`));
+  const [needLogin, setNeedLogin] = useState(false);
+  const [userEmail, setUserEmail] = useState(null);
+
+  // Vérifie la session, puis charge la configuration.
+  const loadApp = useCallback(() => {
+    setError("");
+    getMe()
+      .then((me) => {
+        setUserEmail(me.email);
+        setNeedLogin(false);
+        return getConfig().then(setConfig);
+      })
+      .catch((e) => {
+        if (e.status === 401) setNeedLogin(true);
+        else setError(`Could not load the configuration: ${e.message}`);
+      });
   }, []);
+
+  useEffect(() => {
+    loadApp();
+  }, [loadApp]);
+
+  const handleLogout = async () => {
+    await logout().catch(() => {});
+    setConfig(null);
+    setResult(null);
+    setUserEmail(null);
+    setNeedLogin(true);
+  };
 
   // Capture the browser's install prompt so we can trigger it from our own
   // button instead of relying on the browser's (often hidden) affordance.
@@ -190,11 +215,18 @@ export default function App() {
       // On mobile, stay on the Plan tab so the result is visible right away.
       setActiveTab("plan");
     } catch (e) {
+      if (e.status === 401) {
+        setConfig(null);
+        setNeedLogin(true);
+        return;
+      }
       setError(e.data?.detail || e.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
   };
+
+  if (needLogin) return <Login onSuccess={loadApp} />;
 
   if (!config) {
     return (
@@ -214,6 +246,11 @@ export default function App() {
               <h1>OptRoute</h1>
               <p>Smart route optimization</p>
             </div>
+            {userEmail && (
+              <button type="button" className="install-btn" onClick={handleLogout} title={userEmail}>
+                Sign out
+              </button>
+            )}
             {installPrompt && (
               <button type="button" className="install-btn" onClick={handleInstall} title="Install app">
                 📲 Install
